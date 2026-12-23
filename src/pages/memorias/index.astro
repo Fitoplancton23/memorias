@@ -162,6 +162,9 @@ const listaLugares = lugares
       quien va a usar esto tiene setenta años — una pantalla de fotos borrosas
       de su propia familia es exactamente lo contrario de para qué existe el
       archivo. Lo que no está activo baja de intensidad y se mantiene legible. */}
+  {/* Va en el flujo, antes del recorrido: flotando tapaba la primera foto. */}
+  <Indicacion clave="tiempo" texto="Bajá para recorrer los años, de la memoria más vieja a la más nueva." />
+
   <ol class="tl" id="rejilla">
     {conFecha.map(m => (
       <li class="hito" data-slug={m.slug} data-anio={m.anio} data-decada={Math.floor(m.anio / 10) * 10}
@@ -236,11 +239,6 @@ const listaLugares = lugares
       </ol>
     </section>
   )}
-
-  {/* Acá lo que no se ve es que el recorrido sigue: la primera pantalla
-      muestra una memoria y media, y nada dice que abajo hay ciento cuarenta
-      ordenadas por año. */}
-  <Indicacion clave="tiempo" texto="Bajá para recorrer los años, de la memoria más vieja a la más nueva." />
 
   <p class="nada" id="nada" hidden>Ninguna memoria cumple esos filtros.</p>
 

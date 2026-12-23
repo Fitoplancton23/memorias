@@ -80,6 +80,9 @@
   --mono: var(--texto);
   --serif: Georgia, 'Times New Roman', serif;
   --ancho: 72rem;
+  /* Desde el borde de abajo hasta donde termina el conmutador, con aire. Todo
+     lo que se apoye abajo en una de las dos vistas arranca desde acá. */
+  --sobre-conmutador: 4.8rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

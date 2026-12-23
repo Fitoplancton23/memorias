@@ -42,13 +42,16 @@ const DURA = Math.min(560, Math.max(320, duracionResorte(RESORTE)));
   <header class="hero" data-id={destacada.id} data-avance={avance(destacada.id)}>
     <div class="hero-fondo" aria-hidden="true">
       {/* Dos intentos y después se va: `maxresdefault` no existe para todos
-          los videos, así que se cae en la tapa de siempre; si tampoco está
+          los videos, así que se cae en la tapa de siempre. Cuando falta, YouTube
+          no da error: manda un gris de 120 px que carga bien, y por eso también
+          se mira el ancho. Si la de siempre tampoco está
           —sin conexión a YouTube— la imagen se saca en vez de dejar el ícono
           de imagen rota en el medio del hero, que se lee como que el sitio
           falló. Sin foto queda el fondo oscuro con el título encima, que es
           una portada perfectamente digna. */}
       <img src={tapaGrande(destacada.id)} alt="" fetchpriority="low" decoding="async"
            data-respaldo={tapa(destacada.id)}
+           onload="if (this.naturalWidth <= 120) this.onerror();"
            onerror="if (this.dataset.respaldo) { this.src = this.dataset.respaldo; this.dataset.respaldo = ''; } else { this.remove(); }" />
     </div>
     <div class="hero-texto">

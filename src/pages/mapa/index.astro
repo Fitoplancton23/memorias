@@ -279,7 +279,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     {/* Lo que nadie adivina del mapa es que los círculos se tocan. Lo demás
         —arrastrar, pellizcar— ya lo sabe cualquiera que usó un mapa en el
         teléfono, y decirlo sería tratar de tontos a los que leen. */}
-    <Indicacion clave="mapa" texto="Tocá un círculo para ver las memorias de ese lugar." />
+    <Indicacion clave="mapa" debajoDe=".cifras-mapa" texto="Tocá un círculo para ver las memorias de ese lugar." />
 
     <aside class="mapa-ficha vidrio" id="ficha" hidden></aside>
 
@@ -793,11 +793,14 @@ const apellidosPortada = Object.entries(cuentaApellidos)
       if (!el) return;
       const c = lienzo.getBoundingClientRect(), r = el.getBoundingClientRect();
       const w = ficha.offsetWidth, h = ficha.offsetHeight, m = 16;
+      /* Abajo está el conmutador: el margen de ese lado sale de su alto. */
+      const abajo = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--sobre-conmutador')) * 16;
       let x = r.right - c.left + m;
       if (x + w > c.width - m) x = r.left - c.left - w - m;
       x = Math.max(m, Math.min(x, c.width - w - m));
       let y = r.top - c.top + r.height / 2 - 44;
-      y = Math.max(m, Math.min(y, c.height - h - m));
+      y = Math.max(m, Math.min(y, c.height - h - abajo));
       ficha.style.left = x + 'px';
       ficha.style.top = y + 'px';
     }
@@ -1945,7 +1948,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
 
     /* Las memorias sin ubicación son una puerta, no un dato del encabezado:
        van abajo y al centro, donde el mapa no tiene nada que mostrar. */
-    .sin-ubicar { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+    .sin-ubicar { position: absolute; left: 50%; bottom: var(--sobre-conmutador); transform: translateX(-50%);
                   z-index: 10; border: 0; border-radius: 999px; padding: .5rem 1.05rem;
                   font-size: .78rem; color: var(--tinta-2); white-space: nowrap; }
     .sin-ubicar b { font-weight: 500; color: var(--tinta); }
@@ -1965,8 +1968,6 @@ const apellidosPortada = Object.entries(cuentaApellidos)
       .mapa-ctrl { right: 1rem; bottom: 4.4rem; }
       /* Abajo compiten cuatro cosas en poco espacio: el crédito se recorta
          antes de la pastilla en vez de pasarle por debajo. */
-      .credito { left: 1rem; right: 4.8rem; bottom: .85rem; font-size: .58rem; line-height: 1.35; }
-      .sin-ubicar { bottom: 3.5rem; }
     }
     .mapa-ctrl button { width: 32px; height: 32px; font-family: var(--texto); font-size: .95rem;
                         color: var(--tinta-2); cursor: pointer; line-height: 1; padding: 0;
@@ -1976,6 +1977,12 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .credito { position: absolute; left: 1.9rem; bottom: 1.1rem; margin: 0;
                font-size: .64rem; color: var(--tinta-2); }
     .credito a { color: inherit; border-bottom-color: var(--linea-viva); }
+    /* En el teléfono el crédito pasa por debajo de todo, en el renglón del
+       borde: es la atribución del mapa y no puede quedar tapada. Va después de
+       la regla general a propósito —antes la pisaba y no hacía nada—. */
+    @media (max-width: 34rem) {
+      .credito { left: .5rem; right: .5rem; bottom: .1rem; font-size: .55rem; line-height: 1.2; }
+    }
 
     /* La ficha abierta está por encima de todo lo que hay en el mapa: no tenía
        z-index propio, y cualquier cosa con uno positivo —los marcadores, la
@@ -2236,8 +2243,10 @@ const apellidosPortada = Object.entries(cuentaApellidos)
 
     @media (max-width: 34rem) {
       .mapa-ficha { left: .7rem !important; top: auto !important;
-                    right: .7rem; bottom: .7rem; width: auto; max-height: 55%; }
-      .mapa-lienzo.con-ficha .mapa-ctrl { bottom: calc(55% + 1.4rem); }
+                    right: .7rem; bottom: var(--sobre-conmutador); width: auto; max-height: 46%; }
+      .mapa-lienzo.con-ficha .mapa-ctrl { bottom: calc(46% + var(--sobre-conmutador) + .7rem); }
+      /* Con la ficha abierta, lo de abajo queda detrás de ella. */
+      .mapa-lienzo.con-ficha .sin-ubicar { visibility: hidden; }
     }
 
     .portada-texto { padding-top: 4.5rem; position: relative; }
@@ -2258,13 +2267,12 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .apellidos i { font-style: normal; font-size: .7rem; color: var(--tinta-2); }
 
     @media (max-width: 880px) {
-      .mapa-ficha { left: 1rem; right: 1rem; top: auto; bottom: 1rem; width: auto; max-height: 45%; }
+      .mapa-ficha { left: 1rem; right: 1rem; top: auto; bottom: var(--sobre-conmutador); width: auto; max-height: 45%; }
       .marca-mapa { left: 1rem; }
       .cifras-mapa { left: 1rem; }
       /* En pantalla angosta el centro de abajo lo ocupa el crédito: la pieza
-         sube para no encimarse. */
-      .sin-ubicar { bottom: 3.1rem; font-size: .74rem; }
-      .credito { left: 1rem; }
+         se achica para no pasarse. */
+      .sin-ubicar { font-size: .74rem; }
     }
   </style>
 </Base>

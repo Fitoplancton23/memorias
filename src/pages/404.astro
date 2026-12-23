@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+/* Sin esta página, el alojamiento contesta cualquier dirección que no existe
+   con el inicio y un «200»: un enlace mal copiado no avisa nada, y quien lo
+   abrió cree que la memoria se perdió o que nunca estuvo. */
+---
+<Base titulo="No encontramos esa página">
+  <h1>No encontramos esa página</h1>
+  <p class="bajada">
+    Puede que el enlace esté mal copiado. Las memorias siguen acá: recorrelas
+    por el <a href="/mapa/">mapa</a> o por la <a href="/memorias/">línea de tiempo</a>.
+  </p>
+</Base>

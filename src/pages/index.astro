@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import Isotipo from '../components/Isotipo.astro';
+import Destello from '../components/Destello.astro';
+import { documentos } from '../lib/datos.js';
 import { parajes } from '../lib/sitio.js';
 import Entrevistas from '../components/Entrevistas.astro';
 
@@ -15,65 +16,66 @@ import Entrevistas from '../components/Entrevistas.astro';
    único grande de la pantalla, y cada una dice qué pregunta contesta y cuánto
    material hay detrás. Un número real es mejor invitación que un adjetivo.
 
+   Las puertas muestran el archivo y no un dibujo de él: la de la línea de
+   tiempo, tres fotografías reales —la más vieja, una del medio y la más
+   nueva—, enteras y sin recortar; la del mapa, el casco del pueblo.
+
    El mapa se mudó a /mapa/. Ningún enlace profundo cambió —las memorias, los
    lugares y las personas conservan su dirección— y lo que alguien haya
    compartido de una memoria sigue abriendo esa memoria. */
 
+const conFoto = documentos.filter(d => d.archivo && d.fecha?.ref)
+  .sort((a, b) => a.fecha.ref - b.fecha.ref);
+const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)],
+                              conFoto[conFoto.length - 1]].filter(Boolean))];
 ---
 <Base titulo={null}
       descripcion={`Archivo de memorias de ${parajes}. Recorrelo por el mapa o por la línea de tiempo.`}>
   <section class="inicio">
-    {/* Un saludo y una pregunta, y nada más. Acá hubo una cuenta del archivo
-        —cuántas memorias, entre qué años, cuántos lugares y personas— y los
-        parajes repetidos de la barra de arriba. Era información correcta y
-        estaba de más: alguien de setenta y cinco años llega a esta pantalla a
-        elegir por dónde entrar, y cuatro renglones de cifras lo ponen a leer
-        para entender qué se espera de él. Lo que tiene que hacer está en la
-        pregunta, y las dos respuestas están abajo. */}
+    {/* El nombre, el saludo y la pregunta, y nada más. Acá hubo una cuenta
+        del archivo y estaba de más: alguien de setenta y cinco años llega a
+        esta pantalla a elegir por dónde entrar. */}
     <header class="inicio-cab">
-      <Isotipo clase="inicio-marca" />
-      <h1>¡Hola!</h1>
-      <p class="inicio-pregunta">¿Cómo te gustaría recorrer las memorias?</p>
+      <div class="sol-escena" aria-hidden="true">
+        <span class="sol" data-capa="14"></span>
+        <span class="aro" data-capa="22"></span>
+        <span class="orbita" data-capa="8"><i></i><i></i></span>
+      </div>
+      <h1>
+        <span class="palabra se-enfoca">Memorias</span>
+        <span class="bajo">de nuestro pueblo</span>
+      </h1>
+      <p class="inicio-parajes">{parajes}</p>
+      <Destello clase="inicio-destello" />
+      <p class="inicio-pregunta">¡Hola! ¿Cómo te gustaría recorrer las memorias?</p>
     </header>
 
     {/* Las dos puertas. Mismo tamaño, mismo tratamiento, mismo orden de
-        lectura: la única diferencia es la pregunta que contesta cada una.
-
-        Cada una tenía debajo una línea explicando qué hay del otro lado —"los
-        lugares del pueblo, y lo que pasó en cada uno"—. Se fueron por lo
-        mismo que se fue el texto del encabezado: el dibujo, el nombre y la
-        pregunta ya lo dicen, y una explicación que repite lo que está arriba
-        hace que alguien de setenta y cinco se quede leyendo en vez de
-        apretar. Acá no hay nada que entender antes de elegir. */}
+        lectura: la única diferencia es la pregunta que contesta cada una. */}
     <div class="puertas">
       <a class="puerta" href="/mapa/">
-        <span class="puerta-dibujo" aria-hidden="true">
-          <svg viewBox="0 0 120 92" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 22 42 10l36 14 34-12v58L78 82 42 68 8 80V22Z" opacity=".5" />
-            <path d="M42 10v58M78 24v58" opacity=".5" />
-            <circle cx="46" cy="38" r="6.5" /><path d="M46 44.5v9" />
-            <circle cx="86" cy="52" r="5" /><path d="M86 57v7" />
-          </svg>
+        <span class="puerta-vista puerta-mapa" aria-hidden="true">
+          <img src="/mapa/portada.svg" alt="" width="1000" height="600" decoding="async" />
         </span>
-        <b>Mapa de memorias</b>
-        <span class="puerta-pregunta">¿Dónde ocurrió?</span>
+        <span class="puerta-texto">
+          <b>Mapa de memorias</b>
+          <span class="puerta-pregunta">¿Dónde ocurrió?</span>
+        </span>
+        <span class="puerta-ir" aria-hidden="true">→</span>
       </a>
 
       <a class="puerta" href="/memorias/">
-        <span class="puerta-dibujo" aria-hidden="true">
-          <svg viewBox="0 0 120 92" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 46h96" opacity=".5" />
-            <circle cx="30" cy="46" r="6.5" /><path d="M30 39.5V22h26" />
-            <circle cx="60" cy="46" r="5" /><path d="M60 51v16h24" />
-            <circle cx="90" cy="46" r="6.5" /><path d="M90 39.5V26h18" />
-          </svg>
+        <span class="puerta-vista puerta-fotos" aria-hidden="true">
+          {muestras.map(d => <img src={d.archivo} alt="" decoding="async" />)}
         </span>
-        <b>Línea de tiempo</b>
-        <span class="puerta-pregunta">¿Cuándo? ¿Qué pasó?</span>
+        <span class="puerta-texto">
+          <b>Línea de tiempo</b>
+          <span class="puerta-pregunta">¿Cuándo? ¿Qué pasó?</span>
+        </span>
+        <span class="puerta-ir" aria-hidden="true">→</span>
       </a>
     </div>
+    <p class="credito-mapa">Mapa © colaboradores de OpenStreetMap</p>
 
     {/* Sólo la primera vez, y es un empujoncito, no una explicación: dice qué
         hacer, no cómo funciona el sitio. Quien ya entró una vez no necesita
@@ -128,6 +130,18 @@ import Entrevistas from '../components/Entrevistas.astro';
     if (scrollY > 24) esconder();   /* se llegó con la página ya desplazada */
   }
 
+  /* Profundidad: las capas del sol se corren unos pocos píxeles siguiendo el
+     puntero —cada una lo suyo, de 8 a 22—. Sólo con mouse y si no se pidió
+     quietud; en un teléfono no hay puntero y no pasa nada. */
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    const capas = [...document.querySelectorAll('[data-capa]')];
+    addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      for (const c of capas)
+        c.style.translate = `${(x * c.dataset.capa).toFixed(1)}px ${(y * c.dataset.capa).toFixed(1)}px`;
+    }, { passive: true });
+  }
+
   /* Igual que la pantalla de carga: una vez elegido, no vuelve a aparecer;
      recargar sí lo muestra, que es lo que hace falta mientras se lo ajusta. */
   const empuje = document.getElementById('empuje');
@@ -154,40 +168,94 @@ import Entrevistas from '../components/Entrevistas.astro';
      que entrar enteras sin desplazar. `min-height` y no `height` para que en
      una pantalla baja —un teléfono apaisado— el contenido pueda pasarse en
      vez de encimarse. El descuento es la barra de arriba más su aire. */
-  .inicio { max-width: 52rem; margin: 0 auto; padding: 2rem 0 4rem;
-            display: grid; gap: 2.6rem; align-content: center;
+  .inicio { max-width: 58rem; margin: 0 auto; padding: 0 0 3rem;
+            display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; align-content: center;
             /* La primera pantalla termina donde termina la pantalla: si
                asomara el título de las entrevistas, la pill estaría avisando
-               de algo que ya se ve, y eso enseña que los avisos de este sitio
-               avisan de más. `--alto-barra` lo mide el guion de la barra. */
+               de algo que ya se ve. `--alto-barra` lo mide el guion. */
             min-height: calc(100svh - var(--alto-barra, 3.7rem));
             position: relative; }
-  .inicio-cab { text-align: center; display: grid; justify-items: center; gap: .35rem; }
-  .inicio-cab :global(.inicio-marca) { width: 4.6rem; height: 4.6rem;
-                                       color: var(--marca); margin-bottom: .6rem; }
-  .inicio-cab h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 500; }
-  .inicio-pregunta { margin: .2rem 0 0; font-size: clamp(1rem, 2.6vw, 1.2rem);
-                     color: var(--tinta-2); line-height: 1.5; }
+  .inicio-cab { text-align: center; display: grid; justify-items: center; position: relative;
+                isolation: isolate; }
 
-  .puertas { display: grid; gap: 1.1rem; grid-template-columns: repeat(2, 1fr); }
-  /* `1fr` las dos y el mismo contenido mínimo: ninguna puede quedar más grande
-     que la otra por tener un texto más largo. La jerarquía pareja es el pedido
-     y tiene que sostenerla la grilla, no el cuidado al escribir. */
-  .puerta { display: grid; justify-items: start; gap: .3rem; border: 0;
-            padding: 1.8rem 1.6rem 1.6rem; border-radius: .9rem;
-            background: var(--panel); border: 1px solid var(--linea);
-            color: var(--tinta); text-decoration: none;
-            transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
-  .puerta:hover { border-color: var(--linea-viva); transform: translateY(-3px);
-                  box-shadow: 0 18px 38px -22px rgba(24,30,27,.55); }
-  .puerta:focus-visible { outline: 2px solid var(--cursor); outline-offset: 3px; }
-  .puerta-dibujo { display: block; width: 100%; margin-bottom: .9rem; color: var(--marca); }
-  .puerta-dibujo svg { width: 100%; height: auto; max-height: 5.2rem; }
-  .puerta b { font-size: 1.15rem; font-weight: 500; }
-  /* En tinta y no en terracota: el terracota del sistema significa
-     interacción —foco, hover, selección— y acá no hay nada que interactuar,
-     es el rótulo de la puerta. La jerarquía la da el tamaño. */
-  .puerta-pregunta { font-size: .98rem; color: var(--tinta); }
+  /* El sol. Vive detrás del nombre y hacia la derecha, iluminado desde abajo a
+     la izquierda: bajo las letras queda el naranja y el vino se va afuera. */
+  .sol-escena { position: absolute; z-index: -1; pointer-events: none;
+                width: clamp(13rem, 34vw, 23rem); aspect-ratio: 1;
+                left: 52%; top: -5.5rem; }
+  .sol-escena > * { position: absolute; border-radius: 50%;
+                    transition: translate .5s ease-out; }
+  .sol { inset: 0; opacity: .92;
+         background: var(--grano),
+           radial-gradient(circle at 26% 74%, rgba(255,214,150,.55) 0%, var(--sol-1) 30%,
+                           var(--sol-2) 62%, var(--sol-3) 90%);
+         -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+                 mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
+         animation: sol-crece 1.4s var(--ease) backwards; }
+  .aro { inset: 30% -22% -8% 34%; border: 1px solid rgba(255,255,255,.85);
+         background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 70%); }
+  .orbita { inset: 6% -34% 46%; border: 1px dashed rgba(87,101,74,.45); rotate: -18deg; }
+  .orbita i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--marca); }
+  .orbita i:first-child { left: 78%; top: 3%; }
+  .orbita i:last-child { right: 14%; bottom: 8%; }
+  @keyframes sol-crece { from { opacity: 0; scale: .85; } }
+
+  .inicio-cab h1 { margin: 0; display: grid; justify-items: center; line-height: .95; }
+  .palabra { font-size: clamp(3.6rem, 12vw, 7.6rem); font-weight: 500; letter-spacing: -.045em; }
+  .bajo { font-size: clamp(.9rem, 2.7vw, 1.55rem); font-weight: 400; text-transform: uppercase;
+          letter-spacing: .36em; margin: .35rem -.36em 0 0; }
+  .inicio-parajes { margin: .8rem 0 0; padding-top: .6rem; border-top: 1px solid var(--linea-viva);
+                    font-size: clamp(.68rem, 1.9vw, .8rem); font-weight: 500;
+                    text-transform: uppercase; letter-spacing: .24em; }
+  .inicio-cab :global(.inicio-destello) { width: min(20rem, 70%); margin: 1.1rem 0 .7rem; }
+  .inicio-pregunta { margin: 0; font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+                     color: var(--tinta); line-height: 1.5; text-wrap: balance; }
+
+  .puertas { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* `1fr` las dos y el mismo alto de vista: ninguna puede quedar más grande
+     que la otra. La jerarquía pareja la sostiene la grilla. */
+  .puerta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+            padding: .6rem; border-radius: 1.5rem; min-width: 0;
+            background: color-mix(in srgb, var(--panel) 82%, transparent);
+            border: 1px solid var(--linea); color: var(--tinta); text-decoration: none;
+            box-shadow: 0 22px 46px -34px rgba(116,23,45,.45);
+            transition: border-color .3s ease, translate .45s var(--ease-llega),
+                        box-shadow .45s var(--ease); }
+  .puerta:hover { color: var(--tinta); border-color: var(--sol-1); translate: 0 -5px;
+                  box-shadow: 0 34px 56px -32px rgba(116,23,45,.55); }
+  .puerta:focus-visible { outline: 3px solid var(--cursor); outline-offset: 3px; }
+
+  .puerta-vista { grid-column: 1 / -1; display: block; position: relative; overflow: hidden;
+                  height: clamp(8.5rem, 22vh, 12.5rem); border-radius: 1.05rem;
+                  background: var(--panel-2); }
+  .puerta-mapa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                     transition: scale .9s var(--ease); }
+  .puerta:hover .puerta-mapa img { scale: 1.07; }
+
+  /* Las fotos como copias sobre la mesa: cada una con su proporción, sin
+     recorte, y al acercarse se abren. */
+  .puerta-fotos { display: flex; justify-content: center; align-items: center;
+                  background: radial-gradient(circle at 50% 120%, rgba(245,135,31,.55),
+                              rgba(226,45,28,.16) 45%, var(--panel-2) 75%); }
+  .puerta-fotos img { width: auto; height: auto; max-width: 34%; max-height: 74%; min-width: 0;
+                      background: #fffdf8; padding: 4px; border-radius: 6px; margin: 0 -.4rem;
+                      box-shadow: 0 10px 22px -10px rgba(34,42,29,.6);
+                      transition: rotate .5s var(--ease-llega), translate .5s var(--ease-llega); }
+  .puerta-fotos img:nth-child(1) { rotate: -7deg; }
+  .puerta-fotos img:nth-child(2) { rotate: 2deg; z-index: 1; max-width: 37%; max-height: 82%; }
+  .puerta-fotos img:nth-child(3) { rotate: 8deg; }
+  .puerta:hover .puerta-fotos img:nth-child(1) { rotate: -10deg; translate: -5px 2px; }
+  .puerta:hover .puerta-fotos img:nth-child(3) { rotate: 11deg; translate: 5px 2px; }
+
+  .puerta-texto { display: grid; padding: .7rem .6rem .35rem; }
+  .puerta b { font-size: 1.25rem; font-weight: 500; color: var(--marca); }
+  .puerta-pregunta { font-size: 1rem; }
+  .puerta-ir { width: 2.6rem; height: 2.6rem; margin-right: .3rem; border-radius: 50%;
+               display: grid; place-items: center; background: var(--marca); color: var(--panel);
+               font-size: 1.15rem; transition: background .3s ease; }
+  .puerta:hover .puerta-ir { background: var(--cursor); }
+
+  .credito-mapa { margin: -.7rem .7rem 0; font-size: .66rem; color: var(--tinta-2); }
 
   /* Flotando debajo de las dos puertas y en el eje: señala a las dos por
      igual. Respira despacio para que se note sin tironear. */
@@ -217,11 +285,15 @@ import Entrevistas from '../components/Entrevistas.astro';
   @keyframes baja-senala { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 
   @media (max-width: 40rem) {
-    .puertas { grid-template-columns: 1fr; }
-    .puerta { padding: 1.4rem 1.2rem 1.2rem; }
-    /* En el teléfono las dos puertas apiladas ya ocupan la pantalla sin
-       ayuda: la altura mínima sobra y sólo agregaría papel en blanco. */
-    .inicio { min-height: 0; padding-bottom: 5.5rem; }
+    .puertas { grid-template-columns: minmax(0, 1fr); }
+    .sol-escena { left: 45%; top: -3rem; }
+    .bajo { letter-spacing: .24em; margin-right: -.24em; }
+    .inicio { min-height: 0; padding-top: 1rem; padding-bottom: 5.5rem; }
+    /* Las dos puertas se tienen que ver al llegar, también en el teléfono. */
+    .puerta-vista { height: 6.5rem; }
+    .puerta-texto { padding: .45rem .5rem .1rem; }
+    .inicio-cab :global(.inicio-destello) { margin: .6rem 0 .4rem; }
+    .puertas { gap: .8rem; }
   }
 
   .inicio-cab, .puerta, .inicio-empuje { animation: llega .55s cubic-bezier(.22,.7,.3,1) backwards; }
@@ -235,7 +307,8 @@ import Entrevistas from '../components/Entrevistas.astro';
 
   @media (prefers-reduced-motion: reduce) {
     .inicio-cab, .puerta, .inicio-empuje { animation: none; }
-    .puerta:hover { transform: none; }
+    .puerta, .puerta:hover, .puerta-mapa img, .puerta-fotos img { transition: none; translate: none; }
+    .sol { animation: none; }
     .inicio-baja svg { animation: none; }
   }
 </style>

@@ -1,5 +1,9 @@
 # La intro en video
 
+> **Hoy no hay video**: se sacó en diciembre de 2026 para que el sitio pese
+> menos. La entrada es la pantalla de carga, dibujada con CSS. Las piezas
+> anteriores están en el historial de git.
+
 Dejá acá los archivos y la intro se enciende sola en el próximo build:
 
     intro-web.mp4     la pieza para pantallas anchas       OBLIGATORIO

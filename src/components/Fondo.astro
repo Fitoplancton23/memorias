@@ -1,119 +1,56 @@
 ---
 /* El papel.
    -------------------------------------------------------------------------
-   Lámina impresa, no pantalla de instrumento: ésa era la idea rectora del
-   sistema visual desde el principio, y hasta ahora el fondo era un color
-   plano con una pizca de grano. Acá se termina de cumplir — papel con
-   pigmento, de la guía en acuarela de Facundo.
+   Lámina impresa, no pantalla de instrumento. Tres capas, todas estáticas y
+   ninguna interactiva, según el moodboard de movimiento:
 
-   Tres capas, todas estáticas y ninguna interactiva:
+     1. el sol     — la esfera naranja → rojo → vino asomando por un borde, y
+                     un reflejo más chico abajo;
+     2. las órbitas — dos circunferencias finas que la acompañan;
+     3. el grano   — la textura del papel, encima de todo lo anterior.
 
-     1. el pigmento   — manchas de acuarela en los márgenes, de verde y
-                        turquesa, que le sacan el plano al color;
-     2. la botánica   — tres estructuras distintas apoyadas en los bordes:
-                        una rama de hojas ovaladas, un follaje subtropical de
-                        pocas hojas grandes y asimétricas, y una fronda de
-                        helecho. Se generan con scripts/generar-hojas.mjs y
-                        quedan estáticas en src/lib/botanica.js;
-     3. el grano      — la textura fina del papel, que ya existía.
+   Va `fixed` y no `absolute`: una hoja de papel no scrollea. `aria-hidden` y
+   sin eventos porque no es contenido. Sin `filter: blur()`: los bordes blandos
+   salen de paradas largas, que el navegador rasteriza una sola vez.
 
-   Va `fixed` y no `absolute`: una hoja de papel no scrollea, y así tampoco
-   hay que recomponer el degradado en cada scroll. `pointer-events: none` y
-   `aria-hidden` porque no es contenido: nada de esto se puede tocar ni se
-   lee en voz alta.
-
-   Sin `filter: blur()`. La guía lo usaba para ablandar los bordes, pero un
-   desenfoque sobre una capa de pantalla completa se recalcula cada vez que
-   algo la invalida. Los mismos bordes salen de paradas de degradado largas,
-   que el navegador rasteriza una sola vez y no vuelve a mirar.
+   El sol queda en las esquinas y muy lavado en las páginas de lectura: detrás
+   de un apellido, para quien tiene setenta años, el fondo tiene que ser crema.
 
    `intensidad="tenue"` para las pantallas de lienzo completo —el mapa, los
-   linajes— donde el dibujo es lo que hay que leer y el papel tiene que
-   quedar debajo sin pelear.                                                 */
-import { ovalada, follaje, helecho } from '../lib/botanica.js';
-
-/* La composición. Cinco apoyos y no cuatro esquinas iguales: tamaños,
-   rotaciones y estructuras distintas, y ninguna centrada en su esquina. Cuatro
-   elementos idénticos en las cuatro puntas se leen como un marco de plantilla;
-   esto tiene que parecer que alguien apoyó unas ramas sobre el papel. */
-const RAMAS = [
-  { d: follaje, clase: 'b-sup-izq', ancho: 'clamp(150px, 26vw, 330px)' },
-  { d: helecho, clase: 'b-inf-izq', ancho: 'clamp(130px, 22vw, 280px)' },
-  { d: ovalada, clase: 'b-inf-der', ancho: 'clamp(150px, 25vw, 320px)' },
-  { d: helecho, clase: 'b-sup-der', ancho: 'clamp(110px, 17vw, 215px)' },
-  { d: ovalada, clase: 'b-izq-media', ancho: 'clamp(90px, 14vw, 180px)' },
-];
-
+   linajes— donde el dibujo es lo que hay que leer.                          */
 const { intensidad = 'normal' } = Astro.props;
 ---
 <div class={`papel ${intensidad === 'tenue' ? 'papel-tenue' : ''}`} aria-hidden="true">
-  <div class="papel-pigmento"></div>
+  <div class="papel-sol papel-sol-alto"></div>
+  <div class="papel-sol papel-sol-bajo"></div>
+  <span class="papel-orbita o1"></span>
+  <span class="papel-orbita o2"></span>
   <div class="papel-grano"></div>
-
-  {RAMAS.map(r => (
-    <svg class={`papel-hoja ${r.clase}`} viewBox="0 0 300 300" style={`width:${r.ancho}`}
-         set:html={r.d} />
-  ))}
 </div>
 
 <style is:global>
   .papel { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-           background: radial-gradient(ellipse at 50% 38%,
-                       #fdfcf6 0%, #f8f6ec 55%, #f1f1e4 100%); }
+           background: radial-gradient(ellipse at 50% 40%, #fbf7ee 0%, #f6f0e4 60%, #f0e7d4 100%); }
 
-  /* El pigmento: manchas en los márgenes, nunca en el medio, que es donde se
-     lee. Las paradas son largas a propósito — reemplazan al desenfoque. */
-  .papel-pigmento { position: absolute; inset: -10%;
-    background:
-      radial-gradient(ellipse at 3% 3%,   rgba(144,177,140,.34) 0%, rgba(144,177,140,.14) 16%, transparent 38%),
-      radial-gradient(ellipse at 100% 12%, rgba(111,175,184,.30) 0%, rgba(111,175,184,.12) 22%, transparent 44%),
-      radial-gradient(ellipse at 0% 80%,  rgba(140,190,193,.28) 0%, rgba(140,190,193,.10) 21%, transparent 43%),
-      radial-gradient(ellipse at 97% 100%, rgba(141,177,137,.30) 0%, rgba(141,177,137,.13) 20%, transparent 42%),
-      radial-gradient(ellipse at 45% 100%, rgba(219,206,167,.20) 0%, transparent 38%); }
+  .papel-sol { position: absolute; aspect-ratio: 1; border-radius: 50%; }
+  .papel-sol-alto { width: clamp(22rem, 52vw, 52rem); top: -24vw; right: -14vw;
+    background: radial-gradient(circle closest-side,
+      rgba(116,23,45,.34) 0%, rgba(226,45,28,.28) 34%, rgba(245,135,31,.26) 62%,
+      rgba(245,135,31,.08) 82%, transparent 100%); }
+  .papel-sol-bajo { width: clamp(18rem, 40vw, 40rem); bottom: -20vw; left: -16vw;
+    background: radial-gradient(circle closest-side,
+      rgba(245,135,31,.24) 0%, rgba(245,135,31,.12) 55%, transparent 100%); }
 
-  /* El grano ya existía y es el mismo: un filtro SVG embebido que el navegador
-     repite, sin pedido de red. */
-  .papel-grano { position: absolute; inset: 0; background-image: var(--grano); opacity: .9; }
+  .papel-orbita { position: absolute; border-radius: 50%; border: 1px solid rgba(116,23,45,.14); }
+  .o1 { width: 58vw; aspect-ratio: 1; top: -30vw; right: -6vw; }
+  .o2 { width: 44vw; aspect-ratio: 1; bottom: -27vw; left: -8vw; border-color: rgba(87,101,74,.18); }
 
-  /* Muy tenues en las páginas de lectura. La columna de texto ocupa casi todo
-     el ancho y el papel no scrollea, así que una hoja fuerte termina pasando
-     por detrás de todos los nombres de una lista larga. Numéricamente el
-     contraste aguanta —la tinta sigue arriba de 13:1—, pero una hoja cruzando
-     un apellido se ve descuidado, y buena parte del público va a tener setenta
-     años. En el lienzo hay espacio vacío de verdad y ahí pueden respirar. */
-  .papel-hoja { position: absolute; height: auto; opacity: .2; }
-  /* Los tallos son trazos y no superficies: el grosor lo lleva el atributo de
-     cada tramo, acá sólo se define cómo terminan. */
-  .papel-hoja .tallo { fill: none; stroke-linecap: round; }
-  .papel-hoja .limbo { stroke-width: .85; stroke-linejoin: round; stroke-linecap: round; }
+  .papel-grano { position: absolute; inset: 0; background-image: var(--grano); }
 
-  .b-sup-izq   { top: -5%;    left: -5%;  transform: rotate(-7deg); }
-  .b-inf-izq   { bottom: -9%; left: 1%;   transform: rotate(14deg); opacity: .15; }
-  .b-inf-der   { bottom: -4%; right: -6%; transform: rotate(-12deg) scaleX(-1); }
-  .b-sup-der   { top: -7%;    right: 0;   transform: rotate(128deg); opacity: .12; }
-  .b-izq-media { top: 34%;    left: -6%;  transform: rotate(-26deg); opacity: .1; }
+  .papel-tenue .papel-sol { opacity: .45; }
+  .papel-tenue .papel-orbita { display: none; }
 
-  /* En el mapa y en los linajes el dibujo flota sobre espacio vacío: ahí las
-     hojas tienen dónde estar sin tocar un nombre, y el pigmento se baja un
-     poco para no competirle a la cartografía ni a las curvas. */
-  .papel-tenue .papel-pigmento { opacity: .6; }
-  .papel-tenue .papel-hoja { opacity: .32; }
-  .papel-tenue .b-inf-izq { opacity: .24; }
-  .papel-tenue .b-sup-der { opacity: .2; }
-  .papel-tenue .b-izq-media { opacity: .16; }
-
-  /* En pantalla angosta las hojas de la derecha se van: ahí el ancho es todo
-     lo que hay, y una hoja detrás de un nombre es una hoja de más. */
-  /* En pantalla angosta el ancho es todo lo que hay: quedan dos ramas, las de
-     la izquierda, y las de la derecha se van. Una hoja detrás de un nombre en
-     un celular es una hoja de más. */
-  @media (max-width: 46rem) {
-    .b-inf-der, .b-sup-der, .b-izq-media { display: none; }
-    .b-sup-izq { width: clamp(120px, 34vw, 200px) !important; }
-    .b-inf-izq { width: clamp(110px, 30vw, 180px) !important; }
-  }
-
-  /* Imprimir el archivo es algo que alguien de setenta años va a querer hacer:
-     el papel de verdad no necesita papel dibujado. */
+  /* Imprimir el archivo es algo que alguien va a querer hacer: el papel de
+     verdad no necesita papel dibujado. */
   @media print { .papel { display: none; } }
 </style>

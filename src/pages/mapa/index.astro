@@ -4,8 +4,8 @@ import { lugares, documentos, personas as personasTodas } from '../../lib/datos.
 import { aNormalizado } from '../../lib/proyeccion.js';
 import { puntoDeReferencia } from '../../lib/traza.js';
 import mapas from '../../../public/mapa/mapa.json';
-import Ondas from '../../components/Ondas.astro';
 import Buscador from '../../components/Buscador.astro';
+import Ondas from '../../components/Ondas.astro';
 import Indicacion from '../../components/Indicacion.astro';
 import { memoriasBuscables, P, L, A } from '../../lib/datos.js';
 import { relacionadas, porQue } from '../../lib/relacionadas.js';
@@ -323,7 +323,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
         interactivo —pointer-events: none hace que eso sea literal desde el
         primer instante—, y al terminar esta capa desaparece del documento. */}
     <div class="transicion" id="transicion" aria-hidden="true">
-      <Ondas clase="ondas-transicion" />
+      <span class="sol-transicion"></span>
     </div>
 
     <p class="credito">Base cartográfica © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ODbL</p>
@@ -1686,7 +1686,11 @@ const apellidosPortada = Object.entries(cuentaApellidos)
                       página entera. Va en el lienzo, que los contiene a todos.
                       El texto de abajo sigue pudiéndose agrandar: esto no
                       desactiva el zoom del sitio, sólo lo saca del mapa. */
-                   touch-action: none; overscroll-behavior: contain; }
+                   touch-action: none; overscroll-behavior: contain;
+                   /* En el mapa los lugares van en el vino del sol: es la única
+                      clase de entidad que hay acá, así que el color no compite
+                      con personas ni acontecimientos. Sólo dentro del lienzo. */
+                   --tipo-lugar: var(--sol-3); }
     /* Lo que sí scrollea por dentro necesita recuperar el gesto vertical. */
     .mapa-ficha, .tarjeta { touch-action: pan-y; }
     main.envoltorio { padding-top: 0; }
@@ -1707,15 +1711,15 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        cartografía, y el pueblo queda dibujado sobre la lámina en vez de sobre
        una hoja distinta. El velo igual hace falta — sin nada, el grano le
        compite a las calles finas. */
-    #base #fondo    { fill: rgba(255, 255, 255, .40); }
-    #base #verde    { fill: rgba(15, 143, 103, .15); }
-    #base #agua     { fill: rgba(41, 171, 226, .26); stroke: rgba(41, 171, 226, .5); stroke-width: 1; }
-    #base #cursos   { stroke: rgba(41, 171, 226, .62); stroke-width: 1.5; fill: none; }
-    #base #manzanas { fill: rgba(24, 30, 27, .045); stroke: rgba(24, 30, 27, .16); stroke-width: .65; }
-    #base #edificios{ fill: rgba(24, 30, 27, .13); }
-    #base #caminos  { stroke: rgba(24, 30, 27, .22); stroke-width: .8; stroke-dasharray: 4 3; fill: none; }
-    #base #calles   { stroke: rgba(24, 30, 27, .34); stroke-width: 1.2; fill: none; }
-    #base #rutas    { stroke: rgba(24, 30, 27, .52); stroke-width: 2.4; fill: none; }
+    #base #fondo    { fill: rgba(255, 252, 245, .45); }
+    #base #verde    { fill: rgba(87, 101, 74, .2); }
+    #base #agua     { fill: rgba(72, 130, 128, .28); stroke: rgba(72, 130, 128, .55); stroke-width: 1; }
+    #base #cursos   { stroke: rgba(72, 130, 128, .75); stroke-width: 1.5; fill: none; }
+    #base #manzanas { fill: rgba(245, 135, 31, .08); stroke: rgba(34, 42, 29, .18); stroke-width: .65; }
+    #base #edificios{ fill: rgba(34, 42, 29, .13); }
+    #base #caminos  { stroke: rgba(34, 42, 29, .24); stroke-width: .8; stroke-dasharray: 4 3; fill: none; }
+    #base #calles   { stroke: rgba(34, 42, 29, .32); stroke-width: 1.2; fill: none; }
+    #base #rutas    { stroke: rgba(196, 98, 20, .78); stroke-width: 2.6; fill: none; }
     /* Los hitos y etiquetas son los POI que trae OpenStreetMap. No son nuestros
        datos y compiten con los marcadores: se apagan. */
     #base #hitos, #base #etiquetas { display: none; }
@@ -1808,9 +1812,9 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .marca-mapa .lente { transform: scale(.55); }
     .capa-marcas.listo .marca-mapa .lente {
       transform: none;
-      transition: transform .5s cubic-bezier(.2, 1.3, .4, 1),
+      transition: transform .5s cubic-bezier(.2, 1.3, .4, 1), scale .35s var(--ease-llega),
                   box-shadow .25s ease, background .25s ease;
-      transition-delay: calc(var(--orden, 0) * 55ms + .7s), 0s, 0s; }
+      transition-delay: calc(var(--orden, 0) * 55ms + .7s), 0s, 0s, 0s; }
 
     /* --- los puntos de una memoria, dentro del lugar ---------------------
        Un lugar es una lente de vidrio con su foto. Un punto es una marca plana
@@ -1825,12 +1829,12 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .puntos-memoria { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
     .punto-memoria { position: absolute; left: 0; top: 0; width: 13px; height: 13px;
                      border-radius: 50%; pointer-events: auto; cursor: pointer;
-                     background: var(--cursor);
+                     background: var(--marca);
                      box-shadow: 0 0 0 2.5px rgba(255, 255, 255, .95),
                                  0 2px 6px -1px rgba(24, 30, 27, .4);
                      animation: punto-aparece .3s ease backwards; }
     .punto-memoria.aproximado { width: 26px; height: 26px; background: none;
-                                border: 2px dashed var(--cursor);
+                                border: 2px dashed var(--marca);
                                 box-shadow: none; }
     @keyframes punto-aparece { from { opacity: 0; scale: .4; } }
     @media (prefers-reduced-motion: reduce) { .punto-memoria { animation: none; } }
@@ -1864,13 +1868,11 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        el marcador pertenezca a la misma familia que las tarjetas. */
     .marca-mapa .lente { position: absolute; inset: 0; border-radius: 50%;
                     display: grid; place-items: center;
-                    background: var(--vidrio-leve);
-                    -webkit-backdrop-filter: var(--desenfoque-suave);
-                    backdrop-filter: var(--desenfoque-suave);
-                    box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .85),
-                                0 6px 16px -6px rgba(24, 30, 27, .4);
+                    background: rgba(255, 252, 245, .92);
+                    box-shadow: 0 0 0 1.5px var(--sol-3),
+                                0 10px 20px -8px rgba(116, 23, 45, .6);
                     transition: box-shadow .25s ease, background .25s ease; }
-    .marca-mapa .retrato { width: calc(100% - 14px); height: calc(100% - 14px);
+    .marca-mapa .retrato { width: calc(100% - 8px); height: calc(100% - 8px);
                       border-radius: 50%; object-fit: cover; display: block;
                       box-shadow: 0 0 0 .5px rgba(24, 30, 27, .12); }
     /* El grano es lo que queda cuando el marcador se repliega, y lo único que
@@ -1883,16 +1885,16 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .marca-mapa.vacio .lente { background: rgba(255, 255, 255, .3); }
     .marca-mapa.vacio .grano { background: none; box-shadow: inset 0 0 0 1.5px var(--tinta-2); }
 
-    .marca-mapa:hover .lente, .marca:focus-visible .lente {
-      background: rgba(255, 255, 255, .62);
-      box-shadow: inset 0 0 0 .5px #fff, 0 10px 22px -8px rgba(24, 30, 27, .5); }
+    .marca-mapa:hover .lente, .marca-mapa:focus-visible .lente {
+      scale: 1.12; background: #fffdf8;
+      box-shadow: 0 0 0 3px var(--sol-1), 0 14px 26px -10px rgba(116, 23, 45, .65); }
     .marca-mapa.foco .lente {
-      box-shadow: inset 0 0 0 2px var(--cursor), 0 10px 24px -8px rgba(191, 67, 64, .5); }
+      box-shadow: 0 0 0 3px var(--cursor), 0 14px 26px -10px rgba(180, 35, 24, .65); }
     .marca-mapa.foco .grano { background: var(--cursor); box-shadow: 0 0 0 1.5px var(--placa); }
 
     .marca-mapa .rotulo { position: absolute; left: 50%; bottom: calc(100% + 5px);
                      transform: translateX(-50%); white-space: nowrap;
-                     font: 500 13px var(--texto); color: var(--tinta);
+                     font: 500 13px var(--texto); color: var(--marca);
                      text-shadow: 0 1px 2px rgba(255, 255, 255, .95),
                                   0 0 7px rgba(255, 255, 255, .85);
                      pointer-events: none; }
@@ -1913,22 +1915,20 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        primera impresión, no un peaje en cada visita. */
     html.sin-carga .transicion { display: none; }
 
-    .ondas-transicion { position: absolute; left: -5%; width: 110%; height: 46%;
-                        top: 50%; bottom: auto; transform: translateY(-50%);
-                        opacity: .45; }
-    .transicion.corre .ondas-transicion {
-      animation: ondas-mapa 1.3s cubic-bezier(.3, 0, .2, 1) forwards; }
+    .sol-transicion { position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+                      width: min(46vmin, 22rem); aspect-ratio: 1; border-radius: 50%;
+                      background: var(--sol); opacity: .85;
+                      -webkit-mask-image: radial-gradient(circle closest-side, #000 62%, transparent 100%);
+                              mask-image: radial-gradient(circle closest-side, #000 62%, transparent 100%); }
+    .transicion.corre .sol-transicion { animation: sol-se-abre 1.3s var(--ease) forwards; }
 
     @keyframes velo-mapa { to { opacity: 0; } }
     @keyframes velo-mapa-sale { from { opacity: 1; } to { opacity: 0; } }
-    @keyframes ondas-mapa {
-      from { opacity: .45; transform: translateY(-50%) scaleY(1); }
-      to   { opacity: 0;   transform: translateY(-130%) scaleY(1.7); }
-    }
+    @keyframes sol-se-abre { to { scale: 4.5; opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
       .transicion { animation: velo-mapa .3s ease forwards; }
       .transicion.corre { animation: velo-mapa-sale .3s ease forwards; }
-      .transicion.corre .ondas-transicion { animation: none; opacity: 0; }
+      .transicion.corre .sol-transicion { animation: none; opacity: 0; }
     }
 
     /* --- chrome --- */
@@ -1969,9 +1969,9 @@ const apellidosPortada = Object.entries(cuentaApellidos)
       /* Abajo compiten cuatro cosas en poco espacio: el crédito se recorta
          antes de la pastilla en vez de pasarle por debajo. */
     }
-    .mapa-ctrl button { width: 32px; height: 32px; font-family: var(--texto); font-size: .95rem;
+    .mapa-ctrl button { width: 36px; height: 36px; font-family: var(--texto); font-size: .95rem;
                         color: var(--tinta-2); cursor: pointer; line-height: 1; padding: 0;
-                        border-radius: 9px; }
+                        border-radius: 50%; }
     .mapa-ctrl button:hover { color: var(--cursor); border-color: var(--cursor); }
 
     .credito { position: absolute; left: 1.9rem; bottom: 1.1rem; margin: 0;
@@ -1988,7 +1988,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        z-index propio, y cualquier cosa con uno positivo —los marcadores, la
        pieza de memorias sin ubicar— le quedaba encima. Debajo del velo, que es
        lo único que la tapa a propósito. */
-    .mapa-ficha { position: absolute; left: 0; top: 0; width: 21rem; border-radius: 14px;
+    .mapa-ficha { position: absolute; left: 0; top: 0; width: 21rem; border-radius: 1.4rem;
                   z-index: 18;
                   max-width: calc(100vw - 2.2rem);
                   max-height: calc(100% - 7rem); overflow-y: auto; }
@@ -1999,14 +1999,15 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        El selector es más específico que .vidrio para ganarle sin depender del
        orden en que se carguen las hojas. */
     .mapa-lienzo .mapa-ficha {
-      background: rgba(255, 255, 255, .3);
+      background: rgba(255, 250, 240, .5);
       -webkit-backdrop-filter: blur(7px) saturate(1.5);
       backdrop-filter: blur(7px) saturate(1.5);
     }
 
     .mapa-ficha .f-cab { display: flex; gap: .7rem; align-items: flex-start; padding: .95rem 1.05rem;
                          border-bottom: .5px solid rgba(24, 30, 27, .1); }
-    .mapa-ficha strong { display: block; font-weight: 500; font-size: .95rem; }
+    .mapa-ficha strong { display: block; font-weight: 500; font-size: 1.1rem; color: var(--marca);
+                         letter-spacing: -.01em; line-height: 1.25; }
     .mapa-ficha em { font-style: normal; font-size: .72rem; color: var(--tinta-2); }
     .mapa-ficha .f-cerrar { margin-left: auto; border: 0; background: none; cursor: pointer;
                             font-size: 1.15rem; line-height: 1; color: var(--tinta-2); }
@@ -2014,11 +2015,11 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .mapa-ficha .f-nota { margin: .7rem 1.05rem 0; font-size: .76rem; color: var(--tinta-2); }
     .f-memorias { list-style: none; margin: 0; padding: .4rem; }
     .f-memorias a { display: flex; gap: .7rem; align-items: center; padding: .4rem .6rem;
-                    border: 0; border-radius: 3px; }
+                    border: 0; border-radius: .8rem; }
     .f-memorias a:hover { background: var(--panel-2); }
-    .f-memorias img { width: 54px; height: 40px; object-fit: cover; border-radius: 2px; flex: none;
+    .f-memorias img { width: 54px; height: 40px; object-fit: cover; border-radius: .45rem; flex: none;
                       background: var(--panel-2); }
-    .f-memorias .sinfoto { width: 54px; height: 40px; border-radius: 2px; flex: none;
+    .f-memorias .sinfoto { width: 54px; height: 40px; border-radius: .45rem; flex: none;
                            border: 1px dashed var(--linea-viva); }
     .f-memorias b { display: block; font-weight: 400; font-size: .8rem; line-height: 1.3; }
     .f-memorias i { font-style: normal; font-size: .7rem; color: var(--tinta-2); }
@@ -2033,7 +2034,8 @@ const apellidosPortada = Object.entries(cuentaApellidos)
                liviano sin tocar un token que el resto del sitio comparte.
                La tarjeta desenfoca 15px por su cuenta, así que el relato no
                depende de este número: acá sólo se decide cuánto mapa se ve. */
-            padding: 1.6rem; background: rgba(237, 249, 244, .15);
+            padding: 1.6rem; background: radial-gradient(circle at 70% 20%,
+              rgba(245, 135, 31, .22), rgba(246, 240, 228, .2) 60%);
             -webkit-backdrop-filter: blur(5px) saturate(1.05);
             backdrop-filter: blur(5px) saturate(1.05);
             animation: velo-entra .22s ease both; }
@@ -2051,7 +2053,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     /* La memoria es la superficie más densa: debajo tiene que apagarse el
        mapa entero, no apenas velarse. */
     .tarjeta { width: min(46rem, 100%); max-height: 100%; overflow-y: auto;
-               border-radius: 18px;
+               border-radius: 1.6rem;
                background: var(--vidrio-denso);
                box-shadow: var(--vidrio-filo), var(--vidrio-sombra-alta); animation: tarjeta-entra .34s cubic-bezier(.22, 1, .36, 1) both; }
     @keyframes tarjeta-entra {

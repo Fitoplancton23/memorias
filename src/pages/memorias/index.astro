@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Aportar from '../../components/Aportar.astro';
 import Buscador from '../../components/Buscador.astro';
 import Indicacion from '../../components/Indicacion.astro';
+import Destello from '../../components/Destello.astro';
+import { parajes } from '../../lib/sitio.js';
 import { documentos, personas, lugares, acontecimientos, memoriasBuscables } from '../../lib/datos.js';
 import { compararEnLinea } from '../../lib/linea.js';
 
@@ -84,7 +86,8 @@ const listaLugares = lugares
 ---
 <Base titulo="Memorias" descripcion="El archivo de memorias de Aristóbulo del Valle y Salto Encantado.">
   <header class="arch-cab">
-    <h1>Memorias</h1>
+    <p class="sobretitulo">{parajes}</p>
+    <h1 class="se-enfoca">Memorias</h1>
     {/* Una línea, no tres. La segunda frase —"una memoria incompleta sigue
         siendo una memoria"— es una regla nuestra explicada al visitante, y
         arriba del buscador es exactamente la información casi técnica que
@@ -96,6 +99,7 @@ const listaLugares = lugares
       Todo lo que el pueblo recuperó hasta ahora: {memorias.length} memorias
       {rango && <> entre {rango[0]} y {rango[1]}</>}.
     </p>
+    <Destello clase="arch-destello" />
   </header>
 
   {/* Antes que los filtros, a propósito: de las tres quejas contra el grupo
@@ -460,6 +464,24 @@ const listaLugares = lugares
     }, { rootMargin: '-45% 0px -45% 0px' });
     for (const t of tarjetas) ojo.observe(t);
 
+    /* ---- revelar con máscara ----
+       La segunda transición del moodboard: el sol se abre y deja ver la foto.
+       Sólo a las que todavía están fuera de la pantalla —lo que ya se ve no se
+       esconde para volver a mostrarlo— y sólo una vez. Sin guion, o con
+       movimiento reducido, las fotos están ahí desde el principio. */
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const telon = new IntersectionObserver(entradas => {
+        for (const e of entradas) if (e.isIntersecting) {
+          e.target.classList.replace('por-revelar', 'revelada');
+          telon.unobserve(e.target);
+        }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      for (const t of tarjetas) if (t.getBoundingClientRect().top > innerHeight) {
+        t.classList.add('por-revelar');
+        telon.observe(t);
+      }
+    }
+
     /* Cada foto le dice a su caja qué forma tiene. No se puede saber antes:
        el archivo guarda la URL y no las medidas —`memoria_fotos.ancho` y
        `.alto` existen en la base y el panel todavía no las completa—, así que
@@ -541,11 +563,22 @@ const listaLugares = lugares
   .hito-por { margin: 0 0 .35rem; font-size: .78rem; line-height: 1.35;
               color: var(--tinta-2); font-style: italic; }
 
-    .arch-cab { margin-bottom: 2rem; }
-    .arch-cab h1 { margin-bottom: .75rem; }
+    .arch-cab { margin-bottom: 1.6rem; text-align: center; display: grid; justify-items: center;
+                position: relative; isolation: isolate; }
+    .arch-cab::before { content: ""; position: absolute; z-index: -1; width: min(19rem, 60vw);
+      aspect-ratio: 1; left: 52%; top: -4rem; border-radius: 50%; pointer-events: none;
+      background: var(--grano), radial-gradient(circle at 26% 74%, rgba(255,214,150,.6) 0%,
+                  var(--sol-1) 30%, var(--sol-2) 62%, var(--sol-3) 90%);
+      -webkit-mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+              mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+      opacity: .75; }
+    .arch-cab h1 { margin: 0 0 .5rem; font-size: clamp(3.2rem, 11vw, 6rem); line-height: 1;
+                   letter-spacing: -.045em; }
+    .arch-cab .bajada { color: var(--tinta); margin: 0; text-wrap: balance; }
+    .arch-cab :global(.arch-destello) { width: min(20rem, 70%); margin-top: 1rem; }
 
-    .filtros { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea);
-               padding: 1.25rem 0 1rem; margin-bottom: 2rem; display: grid; gap: 1rem; }
+    .filtros { border-bottom: 1px solid var(--linea);
+               padding: .8rem 0 1rem; margin-bottom: 2rem; display: grid; gap: 1rem; }
     .f-grupo { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
     .f-tit { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
              color: var(--tinta-2); padding-top: .4rem; }
@@ -570,9 +603,18 @@ const listaLugares = lugares
        del otro, sobre la línea. Es el lenguaje de una línea de tiempo y no hace
        falta explicarlo. */
     .tl { list-style: none; margin: 0; padding: 0; position: relative;
-          max-width: 46rem; margin-inline: auto; }
+          max-width: 56rem; margin-inline: auto; }
     .tl::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
-                  width: 1px; margin-left: -.5px; background: var(--linea); }
+                  width: 2px; margin-left: -1px;
+                  background: linear-gradient(var(--sol-1), var(--sol-2) 50%, var(--sol-3)); opacity: .45; }
+    /* El destello sobre el espinazo marca el hito que se está mirando. */
+    .hito::after { content: ""; position: absolute; top: 2.1rem; width: 1.3rem; height: 1.3rem;
+      background: var(--marca); opacity: 0; scale: .4; rotate: -45deg;
+      clip-path: path("M10.4 0c.8 6.4 4 9.6 10.4 10.4-6.4.8-9.6 4-10.4 10.4C9.600 14.400 6.400 11.200 0 10.400 6.400 9.600 9.600 6.400 10.400 0Z");
+      transition: opacity .35s ease, scale .5s var(--ease-llega), rotate .5s var(--ease-llega); }
+    .hito.izq::after { left: calc(100% + 2.6rem - .65rem); }
+    .hito.der::after { right: calc(100% + 2.6rem - .65rem); }
+    .hito.mirando::after { opacity: 1; scale: 1; rotate: 0deg; }
 
     /* El aire entre hitos es el pulso del recorrido, pero con ciento cuarenta
        memorias cada centímetro de más son metros de scroll. Medido: con el
@@ -580,10 +622,10 @@ const listaLugares = lugares
     .hito { position: relative; box-sizing: border-box;
             width: calc(50% - 2.6rem); padding: 1.3rem 0;
             /* Apagado, pero legible. Nunca `blur`. */
-            opacity: .5; transform: translateY(1.2rem);
-            transition: opacity .45s ease, transform .45s ease; }
+            opacity: .62; transform: translateY(2.5rem) scale(.96);
+            transition: opacity .45s ease, transform .7s var(--ease-llega); }
     .hito.der { margin-left: auto; }
-    .hito.mirando { opacity: 1; transform: translateY(0); }
+    .hito.mirando { opacity: 1; transform: none; }
 
     /* El rótulo del espinazo lleva el LUGAR, que es un dato de la memoria. En
        el modelo del que salió esto el rótulo repetía la misma frase en los doce
@@ -594,7 +636,7 @@ const listaLugares = lugares
          foto ocupando el tercio de arriba, el 50% caía en el aire debajo del
          texto y el rótulo quedaba flotando lejos de lo que nombra. Se vio
          sacando una captura. */
-      content: attr(data-lugar); position: absolute; top: 1.5rem; opacity: 0;
+      content: attr(data-lugar); position: absolute; top: 2.3rem; opacity: 0;
       font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
       color: var(--tinta-2); width: max-content; max-width: 11rem;
       transition: opacity .35s ease .15s; }
@@ -619,19 +661,29 @@ const listaLugares = lugares
        es decoración. Columnas disparejas es el precio y está bien pagado.
        `--r` lo escribe el script cuando la imagen carga; el 4:3 es sólo el
        hueco que se reserva mientras tanto. */
-    .hito figure { margin: 0 0 .7rem; position: relative; aspect-ratio: var(--r, 4 / 3);
-                   background: var(--panel-2); overflow: hidden; border-radius: 3px; }
+    /* La copia en papel: un borde claro alrededor, como se guardan. */
+    .hito figure { margin: 0 0 1rem; position: relative; background: #fffdf8; padding: .45rem;
+                   border-radius: 1.1rem; overflow: hidden;
+                   box-shadow: 0 26px 44px -30px rgba(116,23,45,.55), 0 0 0 1px var(--linea); }
+    .hito figure img, .hito figure .sinfoto { border-radius: .75rem; }
     /* `contain` y no `cover`, aunque con la proporción correcta den lo mismo:
        si el script no corre —o en los milisegundos antes de que mida— `cover`
        recorta y `contain` deja un borde. Entre perder media foto y ver una
        franja de fondo, la franja. Es la misma regla de siempre: lo que el
        archivo tiene se muestra entero. */
-    .hito img { width: 100%; height: 100%; object-fit: contain; display: block;
-                transition: transform .5s ease; }
+    .hito img { width: 100%; height: auto; aspect-ratio: var(--r, 4 / 3); object-fit: contain;
+                display: block; background: var(--panel-2); transition: transform .5s ease; }
     .hito-c:hover img { transform: scale(1.03); }
-    .hito .sinfoto { position: absolute; inset: 0; border: 1px dashed var(--linea-viva);
-                     border-radius: 3px; }
-    .hito figcaption { position: absolute; right: .5rem; bottom: .5rem;
+    .hito .sinfoto { display: block; aspect-ratio: 4 / 3; border: 1px dashed var(--linea-viva); }
+    .hito figure::after { content: ""; position: absolute; inset: 0; background: var(--sol);
+                          pointer-events: none; opacity: 0; }
+    .hito.por-revelar figure > img { clip-path: circle(0% at 50% 50%); }
+    .hito.revelada figure > img { animation: revela 1s var(--ease) both; }
+    .hito.revelada figure::after { animation: sol-pasa 1s var(--ease) both; }
+    @keyframes revela { from { clip-path: circle(8% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+    @keyframes sol-pasa { 0% { opacity: .9; clip-path: circle(8% at 50% 50%); }
+                          60% { opacity: .35; } 100% { opacity: 0; clip-path: circle(75% at 50% 50%); } }
+    .hito figcaption { position: absolute; z-index: 1; right: 1rem; bottom: 1rem;
                        background: rgba(24,30,27,.72); color: #fff; font-size: .66rem;
                        padding: .15rem .45rem; border-radius: 10px; }
 
@@ -640,12 +692,12 @@ const listaLugares = lugares
        puede quedar en letra de pie de foto. */
     .hito-anio { display: block; font-family: var(--titulo, var(--texto));
                  font-size: clamp(2rem, 5.5vw, 3rem); line-height: 1;
-                 font-weight: 400; color: var(--tinta); margin: 0 0 .35rem; }
+                 font-weight: 500; letter-spacing: -.035em; color: var(--marca); margin: 0 0 .35rem; }
     .hito-anio.circa, .hito-anio.decada { font-size: clamp(1.4rem, 3.4vw, 1.9rem);
                                           font-style: italic; }
     .hito-anio.falta { font-size: 1.3rem; color: var(--tinta-2); }
     .hito-anio.falta i { font-style: italic; }
-    .hito h2 { font-size: 1.1rem; font-weight: 500; margin: 0 0 .4rem;
+    .hito h2 { font-size: 1.25rem; font-weight: 500; margin: 0 0 .4rem;
                text-transform: none; letter-spacing: 0; color: var(--tinta);
                line-height: 1.3; }
     .hito-c:hover h2 { color: var(--cursor); }
@@ -677,6 +729,7 @@ const listaLugares = lugares
        él. A este ancho no hay dos lados que alternar. */
     @media (max-width: 46rem) {
       .tl::before { left: .5rem; }
+      .hito.izq::after, .hito.der::after { left: -.15rem; right: auto; top: 2.4rem; }
       .hito, .hito.der, .hito.izq { width: 100%; margin-left: 0;
                                     padding: 1.6rem 0 1.6rem 2.2rem; }
       .hito.izq[data-lugar]:not([data-lugar=""])::before,
@@ -690,7 +743,7 @@ const listaLugares = lugares
        demás, así que esa queda en la opacidad. */
     @media (prefers-reduced-motion: reduce) {
       .hito { transform: none; transition: opacity .2s linear; }
-      .hito img, .hito::before { transition: none; }
+      .hito img, .hito::before, .hito::after { transition: none; }
     }
 
     .nada { color: var(--tinta-2); font-size: .85rem; padding: 2rem 0; }

@@ -1,0 +1,139 @@
+---
+/* La fotografía a pantalla completa, para acercarse a una cara.
+   -------------------------------------------------------------------------
+   Los mismos gestos que en la tarjeta del mapa —botón, doble toque,
+   pellizco, arrastre— y la misma cuenta (src/lib/lupa.js): aprender dos
+   veces lo mismo es lo que no queremos.
+
+   Toma cualquier enlace con `data-ampliar`. El enlace apunta a la foto, así
+   que sin JavaScript igual se abre. */
+---
+<dialog id="visor" class="visor" aria-label="Fotografía ampliada">
+  <div class="v-marco"><img class="v-foto" alt="" /></div>
+  <div class="v-barra">
+    <button type="button" class="v-acercar">Acercar</button>
+    <button type="button" class="v-cerrar">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+  import { geometria, inicial, acercar, recorrer, LUPA } from '../lib/lupa.js';
+  import { dobleToque } from '../lib/doble-toque.js';
+
+  const visor = document.getElementById('visor') as HTMLDialogElement;
+  const marco = visor.querySelector('.v-marco') as HTMLElement;
+  const img = visor.querySelector('.v-foto') as HTMLImageElement;
+  const boton = visor.querySelector('.v-acercar') as HTMLButtonElement;
+  let geo: any = null, est: any = null;
+
+  const cerca = () => !!est && est.k > 1.001;
+  const pintar = () => {
+    img.style.transform = `translate(${est.x}px, ${est.y}px) scale(${est.k})`;
+    marco.classList.toggle('cerca', cerca());
+    boton.textContent = cerca() ? 'Alejar' : 'Acercar';
+  };
+  /* Se vuelve a medir al cargar y al girar el teléfono. */
+  const medir = () => {
+    if (!visor.open || !img.naturalWidth || !marco.clientWidth) return;
+    geo = geometria([img.naturalWidth, img.naturalHeight], [marco.clientWidth, marco.clientHeight]);
+    img.style.width = geo.encuadrada[0] + 'px';
+    img.style.height = geo.encuadrada[1] + 'px';
+    img.style.visibility = 'visible';
+    est = inicial(geo);
+    pintar();
+  };
+  img.addEventListener('load', medir);
+  new ResizeObserver(medir).observe(marco);
+
+  const mover = (f: Function, ...a: any[]) => { if (!geo) return; est = f(est, geo, ...a); pintar(); };
+  const enMarco = (x: number, y: number) => {
+    const r = marco.getBoundingClientRect();
+    return [x - r.left, y - r.top];
+  };
+  const alternar = (punto: number[]) => {
+    if (geo) mover(acercar, punto, cerca() ? 1 : Math.min(LUPA.TOPE_DOBLE, geo.tope));
+  };
+
+  boton.addEventListener('click', () => alternar([marco.clientWidth / 2, marco.clientHeight / 2]));
+  marco.addEventListener('dblclick', ev => alternar(enMarco(ev.clientX, ev.clientY)));
+  dobleToque(marco, (x: number, y: number) => alternar(enMarco(x, y)));
+
+  /* Un dedo recorre, dos pellizcan. */
+  const dedos = new Map<number, number[]>();
+  let base: { d: number; k: number } | null = null;
+  const separacion = () => {
+    const [a, b] = [...dedos.values()];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+  };
+  marco.addEventListener('pointerdown', ev => {
+    dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    try { marco.setPointerCapture(ev.pointerId); } catch {}
+    if (dedos.size === 2 && est) base = { d: separacion(), k: est.k };
+  });
+  marco.addEventListener('pointermove', ev => {
+    const antes = dedos.get(ev.pointerId);
+    if (!antes) return;
+    dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (dedos.size === 2 && base) {
+      const [a, b] = [...dedos.values()];
+      mover(acercar, enMarco((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), base.k * separacion() / base.d);
+    } else if (cerca()) {
+      mover(recorrer, ev.clientX - antes[0], ev.clientY - antes[1]);
+    }
+  });
+  const soltar = (ev: PointerEvent) => { dedos.delete(ev.pointerId); if (dedos.size < 2) base = null; };
+  marco.addEventListener('pointerup', soltar);
+  marco.addEventListener('pointercancel', soltar);
+  for (const e of ['gesturestart', 'gesturechange', 'gestureend'])
+    visor.addEventListener(e, ev => ev.preventDefault());
+
+  visor.addEventListener('keydown', ev => {
+    const d = ({ ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as any)[ev.key];
+    if (!d || !cerca()) return;
+    ev.preventDefault();
+    mover(recorrer, d[0] * 70, d[1] * 70);
+  });
+  /* Acercada, Escape aleja; recién después cierra. */
+  visor.addEventListener('cancel', ev => {
+    if (cerca()) { ev.preventDefault(); est = inicial(geo); pintar(); }
+  });
+
+  /* El «atrás» del teléfono cierra la foto, no se va de la memoria. */
+  let empujado = false;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-ampliar]')) {
+    a.addEventListener('click', ev => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      geo = est = null;
+      img.style.cssText = 'visibility:hidden';
+      img.alt = a.querySelector('img')?.alt || '';
+      visor.showModal();
+      history.pushState({ visor: true }, '');
+      empujado = true;
+      if (img.getAttribute('src') === a.getAttribute('href')) medir();
+      else img.src = a.getAttribute('href')!;
+    });
+  }
+  visor.querySelector('.v-cerrar')!.addEventListener('click', () => visor.close());
+  visor.addEventListener('close', () => {
+    dedos.clear(); base = null;
+    if (empujado) { empujado = false; history.back(); }
+  });
+  window.addEventListener('popstate', () => { empujado = false; if (visor.open) visor.close(); });
+</script>
+
+<style>
+  .visor { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+           margin: 0; padding: 0; border: 0; background: #111613; color: #fff; }
+  .visor[open] { display: flex; flex-direction: column; }
+  .v-marco { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; }
+  .v-marco.cerca { cursor: grab; }
+  .v-foto { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0;
+            user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .v-barra { display: flex; justify-content: center; gap: .75rem;
+             padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom)); }
+  .v-barra button { min-height: 48px; min-width: 8rem; font: inherit; font-size: 1rem; cursor: pointer;
+                    color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.45);
+                    border-radius: 999px; }
+  .v-barra button:hover { background: rgba(255,255,255,.12); }
+</style>

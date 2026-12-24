@@ -4,6 +4,7 @@ import Aportar from '../../components/Aportar.astro';
 import Buscador from '../../components/Buscador.astro';
 import Indicacion from '../../components/Indicacion.astro';
 import { documentos, personas, lugares, acontecimientos, memoriasBuscables } from '../../lib/datos.js';
+import { compararEnLinea } from '../../lib/linea.js';
 
 /* El archivo, leído como recorrido. Es una de las dos vistas del sitio —la
    otra es el mapa— y es la misma pregunta de siempre, "¿qué sabemos?", con el
@@ -43,7 +44,7 @@ const memorias = documentos.map(d => {
     hechos: hechos.map(a => ({ slug: a.slug, titulo: a.titulo })),
     ubicada: sitios.some(l => l.lat != null),
   };
-}).sort((a, b) => (a.anio ?? Infinity) - (b.anio ?? Infinity) || a.titulo.localeCompare(b.titulo));
+}).sort(compararEnLinea);
 
 /* Las que no tienen fecha van al final y aparte, no mezcladas ni escondidas.
    En un recorrido cronológico no hay dónde ponerlas sin afirmar un año que el

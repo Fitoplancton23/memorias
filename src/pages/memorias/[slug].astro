@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import Aportar from '../../components/Aportar.astro';
 import Compartir from '../../components/Compartir.astro';
+import Visor from '../../components/Visor.astro';
+import { vecinas } from '../../lib/linea.js';
 import { P, L, A, D, nombre, fecha, documentos } from '../../lib/datos.js';
 import { sitio } from '../../lib/sitio.js';
 import { identificador } from '../../lib/identidad.js';
@@ -34,6 +36,11 @@ const nombres = Object.fromEntries([
 ]);
 const cerca = relacionadas(d, documentos, nombres).map(r => ({ ...r, m: D[r.slug] })).filter(x => x.m);
 
+/* La salida que tienen todas, compartan algo o no: la de antes y la de después
+   en el tiempo. No afirma que tengan que ver. */
+const { anterior, siguiente } = vecinas(d, documentos);
+const pasos = [['Anterior', D[anterior]], ['Siguiente', D[siguiente]]];
+
 /* Lo que se lee en la vista previa del enlace y abajo del título en la
    historia. Se prefiere la descripción real; si no hay, se dice lo que el
    archivo sí sabe —cuándo y dónde— en vez de repetir el título. */
@@ -64,8 +71,11 @@ const comoSeLee = f => {
   {(fotos.length > 0 || d.transcripcion) && (
     <div class="placa">
       {fotos.map((f, i) => (
-        <img src={f} alt={fotos.length > 1 ? `${d.titulo} (${i + 1} de ${fotos.length})` : d.titulo}
-             loading={i === 0 ? 'eager' : 'lazy'} />
+        <a class="ampliar" href={f} data-ampliar>
+          <img src={f} alt={fotos.length > 1 ? `${d.titulo} (${i + 1} de ${fotos.length})` : d.titulo}
+               loading={i === 0 ? 'eager' : 'lazy'} />
+          <span class="ampliar-rotulo">Tocá la foto para agrandarla</span>
+        </a>
       ))}
       {fotos.length > 1 && <p class="placa-pie">{fotos.length} fotografías de esta memoria.</p>}
       {d.transcripcion && <p style="white-space:pre-wrap">{d.transcripcion}</p>}
@@ -133,8 +143,35 @@ const comoSeLee = f => {
     </ul>
   </>)}
 
+  {(anterior || siguiente) && (
+    <nav class="pasos-linea" aria-label="En la línea de tiempo">
+      <h2>En la línea de tiempo</h2>
+      <div>
+        {pasos.map(([rotulo, m]) => m && (
+          <a href={`/memorias/${m.slug}/`} class={rotulo === 'Siguiente' ? 'sig' : 'ant'}>
+            <i>{rotulo === 'Anterior' ? '‹ Anterior' : 'Siguiente ›'} · {comoSeLee(m.fecha)}</i>
+            <b>{m.titulo}</b>
+          </a>
+        ))}
+      </div>
+    </nav>
+  )}
+
+  <Visor />
+
   <style>
-    .placa img + img { margin-top: 1rem; }
+    .placa .ampliar { display: block; border: 0; cursor: zoom-in; }
+    .placa .ampliar + .ampliar { margin-top: 1rem; }
+    .ampliar img { margin: 0 auto; }
+    .ampliar-rotulo { display: block; text-align: center; margin-top: .6rem;
+                      font-size: .85rem; color: var(--tinta-2); }
+    .pasos-linea > div { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; }
+    .pasos-linea a { display: block; border: 0; padding: .7rem .8rem; min-height: 48px;
+                     border-radius: 3px; background: var(--panel); }
+    .pasos-linea a:hover { background: var(--panel-2); }
+    .pasos-linea .sig { grid-column: 2; text-align: right; }
+    .pasos-linea i { display: block; font-style: normal; font-size: .76rem; color: var(--tinta-2); }
+    .pasos-linea b { display: block; font-weight: 400; font-size: .86rem; line-height: 1.3; }
     .placa-pie { font-family: var(--texto); font-size: .74rem; color: var(--tinta-2);
                  margin: .8rem 0 0; }
     .tiras { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem;

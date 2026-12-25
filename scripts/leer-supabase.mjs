@@ -50,12 +50,13 @@ export function pareceViva(p) {
   return p.nacimiento_anio > ANIO - 100;
 }
 
-async function traer(base, key, tabla, { opcional = false } = {}) {
+async function traer(base, key, tabla, { opcional = false, siFalta } = {}) {
   const filas = [];
   for (let desde = 0; ; desde += PAGINA) {
     const url = `${base}${tabla}?select=*&limit=${PAGINA}&offset=${desde}`;
     const r = await fetch(url, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!r.ok) {
+      if (siFalta !== undefined && r.status === 404) return siFalta;
       if (opcional && (r.status === 404 || r.status === 400)) return [];
       throw new Error(`Supabase ${tabla}: HTTP ${r.status} ${await r.text()}`);
     }
@@ -63,6 +64,16 @@ async function traer(base, key, tabla, { opcional = false } = {}) {
     filas.push(...lote);
     if (lote.length < PAGINA) return filas;
   }
+}
+
+/* La clave pública no lee `personas` ni `memorias`: lee las vistas de
+   db/27_publico.sql, donde la base ya ocultó lo que no se publica. El filtro
+   de acá abajo se queda igual: son dos cerrojos. Si la vista todavía no existe
+   —el sql no corrió— se lee la tabla, así este código puede publicarse antes.
+   Sólo el 404 cae a la tabla: cualquier otro error corta el build. */
+export async function traerPublico(base, key, tabla) {
+  const vista = await traer(base, key, `${tabla}_publicas`, { siFalta: null });
+  return vista ?? traer(base, key, tabla);
 }
 
 /* La fecha que el admin escribió es la verdad. Si todavía no está cargada,
@@ -85,11 +96,11 @@ export async function traerTablas({ incluirDemo = false, incluirPendientes = fal
   const [lugares, personas, alias, nucleos, hijos, memorias, apariciones,
          acontecimientos, memAconts, fotos, memLugares] = await Promise.all([
     traer(raiz, key, 'lugares'),
-    traer(raiz, key, 'personas'),
+    traerPublico(raiz, key, 'personas'),
     traer(raiz, key, 'persona_alias', { opcional: true }),
     traer(raiz, key, 'nucleos_familiares'),
     traer(raiz, key, 'nucleo_hijos'),
-    traer(raiz, key, 'memorias'),
+    traerPublico(raiz, key, 'memorias'),
     traer(raiz, key, 'memoria_personas'),
     traer(raiz, key, 'acontecimientos', { opcional: true }),
     traer(raiz, key, 'memoria_acontecimientos', { opcional: true }),

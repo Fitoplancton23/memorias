@@ -1,5 +1,8 @@
 -- 25_ric.sql — dejar la estructura lista para Records in Contexts
 --
+-- OJO: después de correr esto, correr de nuevo db/27_publico.sql, o el sitio
+-- no ve las columnas nuevas de `memorias`.
+--
 -- NO implementa RiC. Lo que hace es sacar del camino las tres cosas que
 -- después no se pueden conseguir, y ninguna de las tres le agrega trabajo al
 -- que carga. El razonamiento completo está en

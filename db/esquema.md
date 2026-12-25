@@ -184,3 +184,12 @@ así que no hay pérdida; queda anotado porque la diferencia no es intencional.
 **`lugares.x` e `y`** son los restos de las coordenadas normalizadas sobre la
 ilustración de Illustrator, anterior a la base de OpenStreetMap. Ya no las lee
 nadie.
+
+## Lectura pública (db/27_publico.sql)
+
+Sin sesión no se leen `personas` ni `memorias` sino las vistas
+`personas_publicas` y `memorias_publicas`. Los vínculos siguen a lo que esas
+vistas muestran, y con sesión sólo un administrador lee esas tablas. El
+depósito de fotos no se puede listar sin ser del panel; una imagen se sigue
+viendo por su dirección. Al agregar columnas a cualquiera de las dos tablas hay
+que volver a correr el 27.

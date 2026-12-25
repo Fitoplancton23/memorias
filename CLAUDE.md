@@ -252,6 +252,11 @@ Matías cargue una memoria solo.
   lo mismo que saber que no vive. Ante la duda, se presume viva por la regla de
   los 100 años y se le ocultan fechas y notas. Cubierto por tests.
 - `estado = 'pendiente'` no sale al sitio. La compuerta está en la RLS.
+- **Lo que no se publica no sale de la base.** Ocultarlo al compilar no alcanza:
+  la clave pública viaja en el código y con ella se pregunta directo. Sin sesión
+  se leen `personas_publicas` y `memorias_publicas` (`db/27_publico.sql`), que
+  ya vienen sin las fechas y notas de quien se presume vivo; las tablas no. La
+  regla de los 100 años está en los dos lados y se cambia en los dos.
 - **El permiso de quien aportó la memoria se registra, y sin un sí anotado la
   memoria no se publica.** Tres estados, como `vive`: autorizó, todavía no se
   le preguntó, pidió que no. El tercero es el canal de baja — esa memoria no se

@@ -96,7 +96,7 @@
   --ancho: 72rem;
   /* Desde el borde de abajo hasta donde termina el conmutador, con aire. Todo
      lo que se apoye abajo en una de las dos vistas arranca desde acá. */
-  --sobre-conmutador: 4.8rem;
+  --sobre-conmutador: 5.4rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -606,3 +606,13 @@ body.con-memoria .conmutador { opacity: 0; pointer-events: none; }
   from { opacity: 0; filter: blur(20px); letter-spacing: .06em; translate: 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .se-enfoca { animation: none; } }
+
+/* --- BLANCOS DE TOQUE -------------------------------------------------
+   Buena parte del público tiene setenta años y entra desde el teléfono: nada
+   que se toque mide menos de 44 px (2.75rem). Donde el dibujo no tiene que
+   cambiar, crece el área con relleno y se compensa con margen negativo. */
+header.sitio nav a { padding: .85rem .35rem; margin: -.85rem -.35rem; }
+header.sitio .marca { min-height: 2.75rem; margin-block: -.45rem; }
+.conmutador a, .volver-mapa { min-height: 2.75rem; }
+.listado a { flex: 1; padding-block: .6rem; margin-block: -.55rem; }
+.rejilla > * > div > a { display: inline-block; min-width: 2.75rem; padding-block: .6rem; }

@@ -225,6 +225,17 @@ const apellidosPortada = Object.entries(cuentaApellidos)
       </g>
     </svg>
 
+    {/* El buscador va flotando sobre el mapa y no en una barra aparte: el mapa
+        ocupa la pantalla entera, y un campo que obligue a salir de él para
+        buscar rompe lo único que el mapa tiene de bueno —que no se sale—.
+        Arriba a la izquierda, debajo de la barra, que es donde se busca en
+        todo lo demás que esta gente usa. */}
+    <div class="buscar-mapa vidrio">
+      <Buscador ejemplo="Un apellido, un apodo, un lugar…" />
+    </div>
+
+    <script type="application/json" id="indiceBusqueda" set:html={JSON.stringify(memoriasBuscables)}></script>
+
     {/* Los marcadores viven acá, en HTML, por encima del dibujo. El JS les
         pone la posición en píxeles a partir de la transformación del zoom.
         Arrancan invisibles porque hasta esa primera pasada no saben dónde van. */}
@@ -250,17 +261,6 @@ const apellidosPortada = Object.entries(cuentaApellidos)
         </button>
       ))}
     </div>
-
-    {/* El buscador va flotando sobre el mapa y no en una barra aparte: el mapa
-        ocupa la pantalla entera, y un campo que obligue a salir de él para
-        buscar rompe lo único que el mapa tiene de bueno —que no se sale—.
-        Arriba a la izquierda, debajo de la barra, que es donde se busca en
-        todo lo demás que esta gente usa. */}
-    <div class="buscar-mapa vidrio">
-      <Buscador ejemplo="Un apellido, un apodo, un lugar…" />
-    </div>
-
-    <script type="application/json" id="indiceBusqueda" set:html={JSON.stringify(memoriasBuscables)}></script>
 
     <div class="cifras-mapa vidrio">
       <b>{conMaterial}</b> lugares con memorias · <b>{totalDocs}</b> memorias
@@ -1969,7 +1969,9 @@ const apellidosPortada = Object.entries(cuentaApellidos)
       /* Abajo compiten cuatro cosas en poco espacio: el crédito se recorta
          antes de la pastilla en vez de pasarle por debajo. */
     }
-    .mapa-ctrl button { width: 36px; height: 36px; font-family: var(--texto); font-size: .95rem;
+    .sin-ubicar, .bajar { min-height: 2.75rem; }
+    .sin-ubicar { display: flex; align-items: center; gap: .3em; white-space: nowrap; }
+    .mapa-ctrl button { width: 44px; height: 44px; font-family: var(--texto); font-size: .95rem;
                         color: var(--tinta-2); cursor: pointer; line-height: 1; padding: 0;
                         border-radius: 50%; }
     .mapa-ctrl button:hover { color: var(--cursor); border-color: var(--cursor); }
@@ -2011,6 +2013,10 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .mapa-ficha em { font-style: normal; font-size: .72rem; color: var(--tinta-2); }
     .mapa-ficha .f-cerrar { margin-left: auto; border: 0; background: none; cursor: pointer;
                             font-size: 1.15rem; line-height: 1; color: var(--tinta-2); }
+    .mapa-ficha .f-cerrar { min-width: 2.75rem; min-height: 2.75rem; margin-block: -.6rem; margin-right: -.6rem; }
+    /* Con una ficha abierta ya tocó un círculo: el cartel que lo explica sobra
+       y en el teléfono quedaba encima de los botones de acercar. */
+    .mapa-lienzo.con-ficha .indicacion { visibility: hidden; }
     .mapa-ficha .f-cerrar:hover { color: var(--cursor); }
     .mapa-ficha .f-nota { margin: .7rem 1.05rem 0; font-size: .76rem; color: var(--tinta-2); }
     .f-memorias { list-style: none; margin: 0; padding: .4rem; }

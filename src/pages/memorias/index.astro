@@ -585,8 +585,8 @@ const listaLugares = lugares
     .f-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
     .chip { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer;
             font-family: var(--texto); font-size: .78rem; color: var(--tinta);
-            background: none; border: 1px solid var(--linea); border-radius: 14px;
-            padding: .25rem .7rem; }
+            background: none; border: 1px solid var(--linea); border-radius: 2rem;
+            padding: .25rem .9rem; min-height: 2.75rem; }
     .chip i { font-style: normal; font-size: .68rem; color: var(--tinta-2); }
     .chip:hover { border-color: var(--linea-viva); }
     .chip.act { background: var(--tinta); color: #fff; border-color: var(--tinta); }
@@ -622,7 +622,7 @@ const listaLugares = lugares
     .hito { position: relative; box-sizing: border-box;
             width: calc(50% - 2.6rem); padding: 1.3rem 0;
             /* Apagado, pero legible. Nunca `blur`. */
-            opacity: .62; transform: translateY(2.5rem) scale(.96);
+            opacity: .9; transform: translateY(2.5rem) scale(.96);
             transition: opacity .45s ease, transform .7s var(--ease-llega); }
     .hito.der { margin-left: auto; }
     .hito.mirando { opacity: 1; transform: none; }

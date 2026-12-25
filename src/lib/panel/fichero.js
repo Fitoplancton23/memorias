@@ -14,7 +14,7 @@
 
 import * as api from './api.js';
 import { montarSelector, leerCoordenadas } from './selector-mapa.js';
-import { sinTildes } from './piezas.js';
+import { calza } from './piezas.js';
 import { sirve } from '../persona-nueva.js';
 import { cargarNucleos, filasFamilias, formularioFamilia, resumenFamilia } from './familias.js';
 
@@ -87,15 +87,14 @@ export function abrirFichero() {
 /* ------------------------------------------------------------------ */
 
 function filas() {
-  const t = sinTildes($('#buscarFicha').value.trim());
+  const t = $('#buscarFicha').value.trim();
   if (que === 'familias') return filasFamilias(datos, $('#buscarFicha').value.trim());
   const lista = que === 'personas' ? datos.personas() : datos.lugares();
   if (!t) return lista;
   const alias = datos.alias();
-  return lista.filter(o => que === 'personas'
+  return lista.filter(o => calza(t, que === 'personas'
     ? [o.nombre, o.apellido, o.apodo, ...(alias[o.id] || [])]
-        .filter(Boolean).some(v => sinTildes(v).includes(t))
-    : [o.nombre, o.tipo].filter(Boolean).some(v => sinTildes(v).includes(t)));
+    : [o.nombre, o.tipo]));
 }
 
 function pintar() {

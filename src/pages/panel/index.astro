@@ -221,6 +221,7 @@ import { tituloSitio } from '../../lib/sitio.js';
         <input type="text" id="titulo" maxlength="160"
                placeholder="Pedro y Patricia frente a la vieja terminal" />
       </label>
+      <p class="error" id="errTitulo" role="alert" hidden>Falta el título. Con nombrar lo que se ve alcanza.</p>
       <p class="ayuda">Lo único que el archivo pide sí o sí. Alcanza con nombrar lo que se ve.</p>
 
       <label>Lo que se sabe
@@ -1123,6 +1124,15 @@ import { tituloSitio } from '../../lib/sitio.js';
 
     .sinconfig { margin: 3rem auto; max-width: 30rem; text-align: center;
                  color: var(--tinta-2); line-height: 1.6; }
+
+    /* En el teléfono un enlace suelto mide 24 px y al lado hay otro: se toca
+       el que no era. Sólo el alto y el ancho, sin `display`, que las notas
+       usan para esconder su botón en pantalla ancha. */
+    @media (max-width: 40rem), (pointer: coarse) {
+      .volver-panel, .filtro, .ficha-tab, .lista .enlace, .fichas .enlace, .fotos .mandos button,
+      .ficha-alias .chip button { min-height: 2.75rem; min-width: 2.75rem; }
+      .botones { column-gap: 1.2rem; }
+    }
 
     @media (max-width: 30rem) {
       .ancho { padding-inline: .9rem; }

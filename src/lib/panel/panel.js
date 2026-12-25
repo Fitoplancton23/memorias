@@ -14,7 +14,7 @@ import * as api from './api.js';
 import { parseFecha } from '../../../scripts/fechas.mjs';
 import { montarSelector, leerCoordenadas } from './selector-mapa.js';
 import { cablearFichero, abrirFichero } from './fichero.js';
-import { buscador, filtrar, sinTildes, unico, altaPersona, visorFotos } from './piezas.js';
+import { buscador, filtrar, sinTildes, unico, altaPersona, visorFotos, diferencia } from './piezas.js';
 import { comoSeLlama, baseSlug, fila as filaPersona } from '../persona-nueva.js';
 import { encabezado, rotuloBoton } from '../notas.js';
 
@@ -94,7 +94,8 @@ export async function arrancar() {
   $('#formIngreso').addEventListener('submit', alEntrar);
   $('#salir').addEventListener('click', () => { api.salir(); location.reload(); });
   $('#nueva').addEventListener('click', abrirAsistente);
-  $('#atras').addEventListener('click', () => irA(paso - 1));
+  $('#atras').addEventListener('click', () => { leerPaso(); irA(paso - 1); });
+  $('#titulo').addEventListener('input', () => faltaTitulo(false));
   cablearVolver();
   $$('[data-todas]').forEach(b =>
     b.addEventListener('click', () => marcarTodas(b.dataset.todas)));
@@ -774,14 +775,11 @@ function acciones(li, m, err) {
        carga: una memoria subida dos veces es su propio error y tiene que poder
        sacarla. La base igual pregunta —la política pide ser del panel—, y en
        las publicadas sigue siendo cosa de quien publica. */
-    accionEliminar(li, m, err, fila);
-
-    if (!puede) return;
-
     /* Publicar no se ofrece sin permiso: el aviso y el botón para anotarlo ya
        están arriba. Mostrar igual el botón y que la base lo rechace es peor
-       que no mostrarlo — quien carga se queda creyendo que hizo algo mal. */
-    if (faltaPermiso) return;
+       que no mostrarlo — quien carga se queda creyendo que hizo algo mal.
+       Eliminar se agrega al final: en el medio queda al lado de «Publicar». */
+    if (!puede || faltaPermiso) { accionEliminar(li, m, err, fila); return; }
 
     const ok = document.createElement('button');
     ok.className = 'enlace';
@@ -801,6 +799,7 @@ function acciones(li, m, err) {
       pedirReconstruccion(`«${m.titulo || 'Sin título'}» publicada.`, err);
     });
     fila.append(ok);
+    accionEliminar(li, m, err, fila);
   };
 
   pintar();
@@ -1141,6 +1140,7 @@ async function abrirEdicion(id, err) {
 
     borrador.acontecimiento = aconts.length
       ? (cacheAconts.find(a => a.id === aconts[0].acontecimiento_id) || null) : null;
+    borrador.acontMostrado = borrador.acontecimiento?.id || null;
 
     paso = 0;
     limpiarFormulario();
@@ -1225,6 +1225,8 @@ function limpiarFormulario() {
   ver($('#acontElegido'), false);
   $('#fichasPersonas').innerHTML = '';
   $('#lecturaFecha').textContent = '';
+  faltaTitulo(false);
+  $('#siguiente').disabled = false;
   ver($('#errGuardar'), false);
   ver($('#listo'), false);
 }
@@ -1291,6 +1293,7 @@ function cablearVolver() {
   const b = $('.volver-panel[data-volver="asistente"]');
   if (!b) return;
   b.addEventListener('click', () => {
+    leerPaso();   /* lo escrito en este paso también cuenta, aunque no se haya avanzado */
     if (firmaDelBorrador() === firmaAlAbrir) { volverABandeja(); return; }
 
     const caja = document.createElement('div');
@@ -1330,18 +1333,14 @@ function saltear() {
   irA(paso + 1);
 }
 
-async function alSiguiente() {
+/* De los campos del paso a la vista al borrador. Lo usan «Siguiente», «Atrás»
+   y la salida: cuando sólo lo hacía «Siguiente», salir desde un paso a medio
+   escribir no encontraba cambios y lo tiraba sin preguntar. */
+function leerPaso() {
   const id = PASOS[paso].id;
-
   if (id === 'que') {
     borrador.titulo = $('#titulo').value.trim();
     borrador.descripcion = $('#descripcion').value.trim();
-    if (!borrador.titulo) {
-      $('#titulo').focus();
-      $('#titulo').setAttribute('aria-invalid', 'true');
-      return;                       /* lo único que no se puede saltear */
-    }
-    $('#titulo').removeAttribute('aria-invalid');
   }
   if (id === 'cuando') borrador.fechaTexto = $('#fecha').value.trim();
   if (id === 'vinculos') borrador.pareja = $('#esPareja').checked;
@@ -1353,8 +1352,23 @@ async function alSiguiente() {
     borrador.quienAutorizo = borrador.permiso === true
       ? ($('#quienAutorizo').value.trim() || borrador.aportante) : '';
   }
-  if (id === 'revisar') { await guardar(); return; }
+}
 
+function faltaTitulo(si) {
+  ver($('#errTitulo'), si);
+  if (si) $('#titulo').setAttribute('aria-invalid', 'true');
+  else $('#titulo').removeAttribute('aria-invalid');
+}
+
+async function alSiguiente() {
+  const id = PASOS[paso].id;
+  if (id === 'revisar') { await guardar(); return; }
+  leerPaso();
+  if (id === 'que' && !borrador.titulo) {
+    faltaTitulo(true);
+    $('#titulo').focus();
+    return;                       /* lo único que no se puede saltear */
+  }
   irA(paso + 1);
 }
 
@@ -1773,8 +1787,7 @@ async function crearPersona(datos) {
     cachePersonas.push(fila);
     sumarPersona({ ...fila, recienCreada: true });
   } catch (x) {
-    const err = $('#errBandeja');
-    if (err) { err.textContent = x.message; ver(err, true); }
+    avisar($('#buscarPersona'), x.message);
   }
 }
 
@@ -1981,8 +1994,10 @@ function pintarResumen() {
 
 async function guardar() {
   const b = $('#siguiente'), err = $('#errGuardar'), listo = $('#listo');
+  if (b.disabled) return;
   ver(err, false); ver(listo, false);
   b.disabled = true; b.textContent = 'Guardando…';
+  let guardada = false;
 
   try {
     /* 1 · las fotos primero: si falla la subida, no queda una memoria sin ellas.
@@ -2003,8 +2018,12 @@ async function guardar() {
       subidas++;
       b.textContent = nuevas > 1 ? `Subiendo ${subidas} de ${nuevas}…` : 'Subiendo la foto…';
       try {
-        urls.push(await api.subirFoto(f.blob, nombre));
-      } catch {
+        const url = await api.subirFoto(f.blob, nombre);
+        urls.push(url);
+        /* Si después falla la fila, el reintento no la vuelve a subir. */
+        f.ya = true; f.url = url;
+      } catch (x) {
+        if (!api.haySesion()) throw x;
         fallaron.push(n + 1);
       }
     }
@@ -2043,9 +2062,11 @@ async function guardar() {
       } : {}),
     };
 
-    const id = borrador.id
-      ? await guardarCambios(campos)
-      : await crearMemoria(campos);
+    /* Si la fila se creó y falló lo que sigue, el reintento completa esa fila
+       en vez de crear otra. */
+    let id = borrador.id || borrador.creada;
+    if (id) await api.actualizar('memorias', id, campos);
+    else id = borrador.creada = await crearMemoria(campos);
 
     /* 2 · los vínculos. Editando se reemplazan en vez de agregarse: el
        formulario muestra la lista entera, así que lo que quedó en pantalla es
@@ -2062,12 +2083,17 @@ async function guardar() {
             + `${fallaron.join(', ')}. El resto quedó guardado.`
           : '');
     ver(listo, true);
-    setTimeout(volverABandeja, 1600);
+    guardada = true;
+    const esta = borrador;
+    /* El botón queda apagado hasta salir: en ese segundo y medio, un segundo
+       toque cargaba la memoria otra vez. */
+    setTimeout(() => { if (borrador === esta && !$('#asistente').hidden) volverABandeja(); }, 1600);
   } catch (x) {
     err.textContent = x.message; ver(err, true);
   } finally {
-    b.disabled = false;
-    b.textContent = borrador.id ? 'Guardar los cambios' : 'Guardar la memoria';
+    b.disabled = guardada;
+    b.textContent = guardada ? 'Guardada'
+      : borrador.id ? 'Guardar los cambios' : 'Guardar la memoria';
   }
 }
 
@@ -2091,62 +2117,83 @@ async function crearMemoria(campos) {
   return memoria.id;
 }
 
-/* Una que ya existe. El slug no se toca aunque haya cambiado el título: es la
-   dirección pública, y en un archivo que se comparte por WhatsApp cambiarla es
-   romper los enlaces que alguien ya mandó. El estado tampoco: publicar y
-   despublicar se hacen desde la bandeja, que es donde se ve lo que eso
-   significa. */
-async function guardarCambios(campos) {
-  await api.actualizar('memorias', borrador.id, campos);
-  return borrador.id;
-}
+/* Al editar, el slug no se toca aunque haya cambiado el título: es la
+   dirección pública. El estado tampoco: publicar y despublicar se hacen desde
+   la bandeja.
 
-/* Personas, fotos y acontecimiento. Se reemplazan enteros —se borra lo que
-   había y se escribe lo que hay— porque el formulario muestra la lista
-   completa: lo que quedó en pantalla es lo que la memoria dice, y una
-   diferencia entre las dos cosas sería una fila fantasma que nadie ve.
-
-   Al crear no hay nada que borrar, y el borrado se saltea. */
+   Personas, fotos y acontecimiento tienen que quedar como se ven en pantalla,
+   pero se escribe sólo la diferencia con lo guardado, y primero lo que se
+   suma: si la conexión se corta en el medio, sobra algo en vez de faltar. */
 async function guardarVinculos(id, urls) {
   const filtro = `memoria_id=eq.${encodeURIComponent(id)}`;
+  const par = (columna, valor) => `${filtro}&${columna}=eq.${encodeURIComponent(valor)}`;
 
-  if (borrador.id) await api.borrar('memoria_personas', filtro);
-  if (borrador.personas.length)
-    await api.insertar('memoria_personas', borrador.personas.map(p => ({
-      memoria_id: id, persona_id: p.id, confianza: p.confianza,
-    })));
+  /* En una memoria publicada no hay un «Publicar» posterior que apruebe a
+     quien se agregó: quedaría escondido para siempre. */
+  if (borrador.estado === 'aprobada')
+    for (const p of borrador.personas)
+      await api.actualizar('personas', p.id, { estado: 'aprobada' });
+
+  const gente = diferencia(
+    await api.traer('memoria_personas', `select=persona_id,confianza&${filtro}`),
+    borrador.personas.map(p => ({ persona_id: p.id, confianza: p.confianza })),
+    'persona_id', ['confianza']);
+  if (gente.sumar.length)
+    await api.insertar('memoria_personas', gente.sumar.map(f => ({ memoria_id: id, ...f })));
+  for (const f of gente.cambiar)
+    await api.actualizarDonde('memoria_personas', par('persona_id', f.persona_id),
+      { confianza: f.confianza });
+  for (const f of gente.sacar)
+    await api.borrar('memoria_personas', par('persona_id', f.persona_id));
 
   /* La portada va en memorias.foto_url y el resto en memoria_fotos, que es
      como ya lo lee el build: fusiona las dos y saca repetidas. El orden es
      el que se ve en el formulario. */
-  if (borrador.id) await api.borrar('memoria_fotos', filtro);
-  if (urls.length > 1)
-    await api.insertar('memoria_fotos', urls.slice(1).map((url, n) => ({
-      memoria_id: id, url, orden: n + 1,
-      /* Ya los calculó el achicado; guardarlos evita que el sitio tenga que
-         medir la imagen para reservarle el lugar. Editando, de las que ya
-         estaban no se sabe el tamaño sin bajarlas: van en null, que es lo que
-         había antes de que esto existiera. */
-      ancho: borrador.fotos[n + 1]?.ancho ?? null,
-      alto: borrador.fotos[n + 1]?.alto ?? null,
-    })));
+  const fotos = diferencia(
+    await api.traer('memoria_fotos', `select=id,url,orden&${filtro}`),
+    urls.slice(1).map((url, n) => ({ url, orden: n + 1 })),
+    'url', ['orden']);
+  if (fotos.sumar.length)
+    await api.insertar('memoria_fotos', fotos.sumar.map(f => {
+      /* El tamaño lo sabe el achicado. De la que antes era portada no se sabe
+         sin bajarla, y va en null. */
+      const local = borrador.fotos.find(x => x.url === f.url);
+      return { memoria_id: id, ...f, ancho: local?.ancho ?? null, alto: local?.alto ?? null };
+    }));
+  if (fotos.cambiar.length) {
+    const guardadas = await api.traer('memoria_fotos', `select=url&${filtro}`);
+    for (const f of fotos.cambiar)
+      if (guardadas.some(g => g.url === f.url))
+        await api.actualizarDonde('memoria_fotos', par('url', f.url), { orden: f.orden });
+  }
+  for (const f of fotos.sacar)
+    await api.borrar('memoria_fotos', par('url', f.url));
 
-  if (borrador.id) await api.borrar('memoria_acontecimientos', filtro);
-  if (borrador.acontecimiento)
-    await api.insertar('memoria_acontecimientos', {
-      memoria_id: id, acontecimiento_id: borrador.acontecimiento.id,
-    });
+  /* El formulario muestra un solo acontecimiento. Se toca ése; si la memoria
+     cuelga de otros, no se los lleva puestos. */
+  const elegido = borrador.acontecimiento?.id || null;
+  const mostrado = borrador.acontMostrado || null;
+  if (elegido !== mostrado) {
+    const hay = await api.traer('memoria_acontecimientos', `select=acontecimiento_id&${filtro}`);
+    if (elegido && !hay.some(h => h.acontecimiento_id === elegido))
+      await api.insertar('memoria_acontecimientos', { memoria_id: id, acontecimiento_id: elegido });
+    if (mostrado) await api.borrar('memoria_acontecimientos', par('acontecimiento_id', mostrado));
+    borrador.acontMostrado = elegido;
+  }
 
   /* El parentesco es aparte del hecho histórico, y por eso va a su propia
      tabla: la memoria dice que estuvieron juntos, el núcleo dice que fueron
      pareja. Son dos afirmaciones distintas y el sistema no las mezcla. Por lo
      mismo, editar una memoria no toca los núcleos. */
-  if (!borrador.id && borrador.pareja && borrador.personas.length === 2)
+  if (!borrador.id && borrador.pareja && !borrador.parejaGuardada
+      && borrador.personas.length === 2) {
     await api.insertar('nucleos_familiares', {
       persona_a_id: borrador.personas[0].id,
       persona_b_id: borrador.personas[1].id,
       es_demo: false,
     });
+    borrador.parejaGuardada = true;
+  }
 }
 
 /* ------------------------------------------------------------------ */

@@ -34,7 +34,15 @@ const storage = URL_BASE + '/storage/v1/';
 const LLAVE = 'memorias:panel:sesion';
 let sesion = null;
 
-try { sesion = JSON.parse(localStorage.getItem(LLAVE) || 'null'); } catch { sesion = null; }
+function leerSesion() {
+  try { return JSON.parse(localStorage.getItem(LLAVE) || 'null'); } catch { return null; }
+}
+sesion = leerSesion();
+
+/* Si vence a mitad de una carga, lo escrito sigue en la pantalla: se entra en
+   otra pestaña y se vuelve, sin recargar ésta. */
+const VENCIDA = 'La sesión venció. Sin cerrar esta pestaña, abrí el panel en otra, '
+              + 'entrá, y volvé acá a apretar de nuevo.';
 
 function guardar(s) {
   sesion = s;
@@ -95,8 +103,13 @@ function cabeceras(extra = {}) {
    llenaba el formulario. Se renueva y se reintenta una sola vez: si falla la
    segunda, es que de verdad no hay sesión. */
 async function pedir(url, opciones = {}, reintento = true) {
+  if (!sesion) sesion = leerSesion();   /* puede haber entrado en otra pestaña */
+  if (!sesion) throw new Error(VENCIDA);
   const r = await fetch(url, { ...opciones, headers: cabeceras(opciones.headers) });
-  if (r.status === 401 && reintento && await refrescar()) return pedir(url, opciones, false);
+  if (r.status === 401 && reintento) {
+    if (await refrescar()) return pedir(url, opciones, false);
+    throw new Error(VENCIDA);
+  }
   return r;
 }
 
@@ -137,13 +150,19 @@ export async function insertar(tabla, filas) {
 }
 
 export async function actualizar(tabla, id, campos) {
-  const r = await pedir(`${rest}${tabla}?id=eq.${encodeURIComponent(id)}`, {
+  return (await actualizarDonde(tabla, `id=eq.${encodeURIComponent(id)}`, campos))[0];
+}
+
+/* Las tablas de vínculos no tienen id: la fila se nombra por el par. */
+export async function actualizarDonde(tabla, consulta, campos) {
+  if (!consulta) throw new Error('Un cambio sin filtro no se hace.');
+  const r = await pedir(`${rest}${tabla}?${consulta}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: JSON.stringify(campos),
   });
   if (!r.ok) await fallo(r, `modificar ${tabla}`);
-  return (await r.json())[0];
+  return r.json();
 }
 
 /* Borrar lleva el filtro escrito por quien llama y no un id, porque las tablas

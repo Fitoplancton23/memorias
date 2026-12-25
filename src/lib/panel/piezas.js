@@ -11,10 +11,35 @@ import { partir, sirve, comoSeLlama } from '../persona-nueva.js';
    igual que en el buscador del sitio. */
 export const sinTildes = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+/* Las palabras se reparten entre los campos, como en el buscador del sitio:
+   «María Signer» es un nombre en un campo y un apellido en otro. Buscando cada
+   campo entero no se la encontraba, la única opción que quedaba era «Crear», y
+   así se duplica gente. */
+export function calza(texto, campos) {
+  const palabras = sinTildes(texto).split(/\s+/).filter(Boolean);
+  if (!palabras.length) return false;
+  const valores = campos.filter(Boolean).map(sinTildes);
+  return palabras.every(p => valores.some(v => v.includes(p)));
+}
+
 export function filtrar(filas, texto, campos) {
-  const t = sinTildes(texto);
-  if (!t) return [];
-  return filas.filter(f => campos(f).filter(Boolean).some(v => sinTildes(v).includes(t)));
+  return filas.filter(f => calza(texto, campos(f)));
+}
+
+/* Qué hay que escribir para que lo guardado quede como lo que se ve. Antes se
+   borraba todo y se volvía a insertar: si la conexión se cortaba en el medio,
+   la memoria quedaba sin su gente, y cada edición borraba de las filas lo que
+   el formulario no muestra (el tamaño y el pie de una foto). Acá lo que no
+   cambió no se toca. `comparar` son las columnas que el formulario sí edita. */
+export function diferencia(antes, despues, clave, comparar = []) {
+  const viejas = new Map(antes.map(f => [f[clave], f]));
+  const nuevas = new Set(despues.map(f => f[clave]));
+  return {
+    sumar: despues.filter(f => !viejas.has(f[clave])),
+    cambiar: despues.filter(f => viejas.has(f[clave])
+      && comparar.some(c => viejas.get(f[clave])[c] !== f[c])),
+    sacar: antes.filter(f => !nuevas.has(f[clave])),
+  };
 }
 
 /* Un buscador con navegación por teclado. Quien carga cien memorias trabaja

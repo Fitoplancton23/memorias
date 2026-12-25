@@ -16,7 +16,7 @@
    memoria. Son dos cosas distintas y el panel no las mezcla.                 */
 
 import * as api from './api.js';
-import { buscador, filtrar, nombreDe, sinTildes, unico, altaPersona } from './piezas.js';
+import { buscador, filtrar, calza, nombreDe, unico, altaPersona } from './piezas.js';
 import { baseSlug, fila as filaPersona } from '../persona-nueva.js';
 
 const UNIONES = [
@@ -46,18 +46,17 @@ export async function cargarNucleos() {
 /* Las familias no tienen nombre propio: se las busca por la gente que las
    compone, que es como las nombra el pueblo —«los Signer»—. */
 export function filasFamilias(datos, texto) {
-  const t = sinTildes(texto || '').trim();
+  const t = (texto || '').trim();
   const orden = (a, b) => rotulo(a, datos).localeCompare(rotulo(b, datos));
   if (!t) return [...nucleos].sort(orden);
   const alias = datos.alias();
-  const calza = id => {
+  const esDe = id => {
     const p = persona(datos, id);
     if (!p) return false;
-    return [p.nombre, p.apellido, p.apodo, ...(alias[p.id] || [])]
-      .filter(Boolean).some(v => sinTildes(v).includes(t));
+    return calza(t, [p.nombre, p.apellido, p.apodo, ...(alias[p.id] || [])]);
   };
   return nucleos
-    .filter(n => [n.persona_a_id, n.persona_b_id, ...n.hijos].filter(Boolean).some(calza))
+    .filter(n => [n.persona_a_id, n.persona_b_id, ...n.hijos].filter(Boolean).some(esDe))
     .sort(orden);
 }
 

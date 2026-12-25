@@ -39,9 +39,19 @@ const claves = Object.keys(porAnio).sort();
       <h3 style="font-weight:400;font-size:1rem;margin:1.5rem 0 .25rem">{k}</h3>
       <ul class="listado">
         {porAnio[k].map(d => (
-          <li><a href={`/memorias/${d.slug}/`}>{d.titulo}</a><span class="anio">{d.tipo}</span></li>
+          <li><a class="con-foto" href={`/memorias/${d.slug}/`}>
+            {d.archivo ? <img src={d.archivo} alt="" loading="lazy" /> : <span class="sinfoto"></span>}
+            <span>{d.titulo}</span>
+          </a></li>
         ))}
       </ul>
     </div>
   ))}
+
+  <style>
+    .con-foto { display: flex; align-items: center; gap: .8rem; }
+    .con-foto img, .con-foto .sinfoto { width: 72px; height: 54px; flex: none; object-fit: cover;
+                                        border-radius: 3px; background: var(--panel-2); }
+    .con-foto .sinfoto { border: 1px dashed var(--linea-viva); }
+  </style>
 </Base>

@@ -84,7 +84,7 @@ const listaLugares = lugares
   .map(l => ({ slug: l.slug, nombre: l.nombre, n: (l.documentos || []).length }))
   .filter(l => l.n).sort((a, b) => b.n - a.n);
 ---
-<Base titulo="Memorias" descripcion="El archivo de memorias de Aristóbulo del Valle y Salto Encantado.">
+<Base titulo="Línea de tiempo" descripcion="El archivo de memorias de Aristóbulo del Valle y Salto Encantado.">
   <header class="arch-cab">
     <p class="sobretitulo">{parajes}</p>
     <h1 class="se-enfoca">Memorias</h1>
@@ -105,7 +105,7 @@ const listaLugares = lugares
   {/* Antes que los filtros, a propósito: de las tres quejas contra el grupo
       de Facebook, la que no se arregla con filtros es ésta. Alguien que viene
       a buscar a su abuelo escribe el apellido, no elige una década. */}
-  <Buscador />
+  <Buscador ejemplo="Un apellido, un apodo, un año…" />
 
   <div class="filtros" id="filtros">
     {/* Los filtros empiezan cerrados, y no por prolijidad: abiertos ocupan tres
@@ -133,7 +133,9 @@ const listaLugares = lugares
       <span class="f-tit">Familia</span>
       <div class="f-chips">
         <button class="chip act" data-f="apellido" data-v="">Todas</button>
-        {listaApellidos.slice(0, 12).map(a => <button class="chip" data-f="apellido" data-v={a.a}>{a.a}<i>{a.n}</i></button>)}
+        {listaApellidos.map((a, n) => <button class="chip" data-f="apellido" data-v={a.a} hidden={n >= 12}>{a.a}<i>{a.n}</i></button>)}
+        {listaApellidos.length > 12 && (
+          <button type="button" class="f-mas" id="masFamilias">Ver las {listaApellidos.length} familias</button>)}
       </div>
     </div>
 
@@ -395,6 +397,15 @@ const listaLugares = lugares
        teclado, y eso deja ver los resultados que ya están abajo. */
     campo.addEventListener('keydown', ev => { if (ev.key === 'Enter') campo.blur(); });
 
+    /* Las familias que no entran de entrada. Si la que está puesta es una de
+       ésas, se muestran todas: un filtro activo que no se ve no se puede sacar. */
+    const masFamilias = document.getElementById('masFamilias');
+    const verFamilias = () => {
+      for (const o of document.querySelectorAll('.chip[data-f="apellido"]')) o.hidden = false;
+      masFamilias?.remove();
+    };
+    masFamilias?.addEventListener('click', verFamilias);
+
     for (const b of document.querySelectorAll('.chip')) {
       b.addEventListener('click', () => {
         const f = b.dataset.f;
@@ -426,6 +437,7 @@ const listaLugares = lugares
     /* Llegar con un filtro puesto y no verlo sería un archivo recortado sin
        que nada lo diga: ahí los filtros se muestran abiertos. */
     if (Object.values(estado).some(Boolean)) plegar(true);
+    if (document.querySelector('.chip[data-f="apellido"].act')?.hidden) verFamilias();
     buscar();   /* llama a aplicar(), con o sin texto */
 
     /* ---- cuál es el hito que se está mirando ----
@@ -589,6 +601,9 @@ const listaLugares = lugares
             padding: .25rem .9rem; min-height: 2.75rem; }
     .chip i { font-style: normal; font-size: .68rem; color: var(--tinta-2); }
     .chip:hover { border-color: var(--linea-viva); }
+    .chip[hidden] { display: none; }
+    .f-mas { border: 0; background: none; cursor: pointer; min-height: 2.75rem; padding: .25rem .6rem;
+             font-family: var(--texto); font-size: .82rem; color: var(--tinta); text-decoration: underline; }
     .chip.act { background: var(--tinta); color: #fff; border-color: var(--tinta); }
     .chip.act i { color: rgba(255,255,255,.7); }
 

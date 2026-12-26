@@ -41,21 +41,26 @@ const MARGEN = 90;
 
 export const CAJA = {
   x: MARGEN,
-  y: ZONA_SEGURA + 40,
+  y: ZONA_SEGURA,
   ancho: ANCHO - MARGEN * 2,
-  alto: ALTO - (ZONA_SEGURA + 40) * 2,
+  alto: ALTO - ZONA_SEGURA * 2,
 };
+
+/* La foto es lo principal: se permite ser más ancha que la columna del texto y
+   llegar casi al borde. */
+export const MARGEN_FOTO = 40;
+const FOTO_ANCHO = ANCHO - MARGEN_FOTO * 2;
 
 /* Cuerpos tipográficos. El título arranca grande y baja hasta el piso; abajo
    de ahí se lee mal en un teléfono a un metro de distancia. */
-const TITULO_MAX = 68, TITULO_MIN = 42, TITULO_LINEAS = 4;
+const TITULO_MAX = 58, TITULO_MIN = 42, TITULO_LINEAS = 4;
 /* Sin fotografía el título es lo único que hay, así que crece y se lleva la
    pantalla. Una memoria sin foto —un relato, un recorte que todavía no se
    escaneó— no puede salir como una placa casi vacía con un renglón abajo. */
 const TITULO_SOLO = 92;
-const SOBRE = 32, PIE_DATO = 34, FIRMA = 30, LLAMADA = 32;
+const SOBRE = 30, PIE_DATO = 30, FIRMA = 28, LLAMADA = 28;
 const ALTO_MARCA = 74;
-const AIRE = 44;
+const AIRE = 34;
 const FOTO_MINIMA = 420;
 
 /* El dibujo que acompaña: el paisaje a lápiz de la portada y un sol. No es
@@ -109,6 +114,53 @@ export function comoSeLeeLaFecha(fecha) {
   return String(fecha.ref);
 }
 
+/* Una foto vertical puesta arriba del texto queda chica: lo que le sobra a la
+   placa es justo lo que el texto le saca de alto. Entonces se queda con todo el
+   alto útil, entera, y el texto va apoyado sobre su borde de abajo, con un velo
+   oscuro que lo hace legible. */
+export const VERTICAL = 0.85;
+const RELLENO = 36, TITULO_ENCIMA = 50;
+
+function vertical(m, medir, enlace) {
+  const k = Math.min(FOTO_ANCHO / m.foto.ancho, CAJA.alto / m.foto.alto);
+  const w = Math.round(m.foto.ancho * k), h = Math.round(m.foto.alto * k);
+  const foto = { x: Math.round((ANCHO - w) / 2), y: Math.round(CAJA.y + (CAJA.alto - h) / 2), ancho: w, alto: h };
+  const x = foto.x + RELLENO, ancho = w - RELLENO * 2;
+
+  let tam = TITULO_ENCIMA, lineas = null;
+  if (!vacio(m.titulo)) {
+    for (; tam >= 38; tam -= 2) {
+      lineas = renglones(m.titulo, ancho, tam, medir, 3);
+      if (lineas) break;
+    }
+    if (!lineas) { tam = 38; lineas = recortar(m.titulo, ancho, tam, medir, 3); }
+  }
+  /* El año y el lugar en un renglón; si no entran juntos, queda el año. */
+  const lugar = vacio(m.lugar) ? '' : String(m.lugar).trim();
+  let sobre = [comoSeLeeLaFecha(m.fecha), lugar].filter(Boolean).join(' · ');
+  if (medir(sobre.toUpperCase(), SOBRE) + sobre.length * 6 > ancho) sobre = comoSeLeeLaFecha(m.fecha);
+  if (medir(enlace, FIRMA) + 60 > ancho) enlace = enlace.split('/')[0];
+
+  const altoPie = FIRMA * 1.4;
+  const yPie = foto.y + h - 28 - altoPie;
+  const bloques = [{ tipo: 'foto', ...foto }];
+  const altoTitulo = lineas ? lineas.length * tam * 1.16 : 0;
+  const yTitulo = yPie - 16 - altoTitulo;
+  const ySobre = yTitulo - (sobre ? SOBRE * 1.3 + 10 : 0);
+  const yVelo = ySobre - 130;
+  bloques.push({ tipo: 'velo', encima: true, x: foto.x, y: yVelo, ancho: w, alto: foto.y + h - yVelo });
+  if (sobre) bloques.push({ tipo: 'sobretitulo', encima: true, x, y: ySobre, ancho, alto: SOBRE * 1.3, texto: sobre, tam: SOBRE });
+  if (lineas) bloques.push({ tipo: 'titulo', encima: true, x, y: yTitulo, ancho, alto: altoTitulo,
+                             lineas, tam, interlinea: tam * 1.16 });
+  bloques.push({ tipo: 'pie', encima: true, x, y: yPie, ancho, alto: altoPie, enlace, tamEnlace: FIRMA });
+
+  const adorno = {
+    sol: { x: SOL_X, y: foto.y - 18, r: SOL_R },
+    paisaje: { x: 0, y: CAJA.y + CAJA.alto, ancho: ANCHO, alto: PAISAJE_ALTO },
+  };
+  return { ancho: ANCHO, alto: ALTO, caja: CAJA, bloques, adorno };
+}
+
 /**
  * @param m  { titulo, fecha, lugar, foto: { ancho, alto } | null }
  * @param medir  (texto, tam) => ancho en px
@@ -123,6 +175,8 @@ export function componer(m = {}, medir, o = {}) {
   let enlace = o.enlace || '';
   if (medir(enlace, FIRMA) > CAJA.ancho) enlace = enlace.split('/')[0];
   const bloques = [];
+  if (m.foto && m.foto.ancho > 0 && m.foto.alto > 0 && m.foto.ancho / m.foto.alto < VERTICAL)
+    return vertical(m, medir, o.enlace || '');
 
   /* --- la firma, arriba --- */
   bloques.push({ tipo: 'marca', x: CAJA.x, y: CAJA.y, ancho: CAJA.ancho, alto: ALTO_MARCA,
@@ -187,11 +241,11 @@ export function componer(m = {}, medir, o = {}) {
   if (conFoto) {
     const espacio = yPie - AIRE - arriba;
     const libre = espacio - altoTexto - AIRE;
-    const k = Math.min(CAJA.ancho / m.foto.ancho, libre / m.foto.alto);
+    const k = Math.min(FOTO_ANCHO / m.foto.ancho, libre / m.foto.alto);
     const w = m.foto.ancho * k, h = m.foto.alto * k;
     const grupo = h + AIRE + altoTexto;
     const yGrupo = arriba + (espacio - grupo) / 2;
-    caja_foto = { x: Math.round(CAJA.x + (CAJA.ancho - w) / 2), y: Math.round(yGrupo),
+    caja_foto = { x: Math.round((ANCHO - w) / 2), y: Math.round(yGrupo),
                   ancho: Math.round(w), alto: Math.round(h) };
     yTexto = yGrupo + h + AIRE;
   }
@@ -219,7 +273,7 @@ export function componer(m = {}, medir, o = {}) {
   const horizonte = Math.round(caja_foto ? caja_foto.y - 18 : yTexto - 36);
   const adorno = {
     sol: { x: SOL_X, y: horizonte, r: SOL_R },
-    paisaje: { x: 0, y: ALTO - PAISAJE_ALTO, ancho: ANCHO, alto: PAISAJE_ALTO },
+    paisaje: { x: 0, y: CAJA.y + CAJA.alto, ancho: ANCHO, alto: PAISAJE_ALTO },
   };
 
   return { ancho: ANCHO, alto: ALTO, caja: CAJA, bloques, adorno };

@@ -159,7 +159,7 @@ function foto(ctx, b, img) {
   ctx.fillStyle = PLACA;
   /* La placa: el blanco del papel fotográfico, con un borde parejo. Es la
      única superficie sin tramar del sistema visual, igual que en el sitio. */
-  redondeado(ctx, b.x - 18, b.y - 18, b.ancho + 36, b.alto + 36, 6);
+  redondeado(ctx, b.x - 14, b.y - 14, b.ancho + 28, b.alto + 28, 6);
   ctx.fill();
   ctx.restore();
   /* La fotografía entera, con su proporción: `componer()` ya calculó la caja
@@ -167,8 +167,18 @@ function foto(ctx, b, img) {
   ctx.drawImage(img, b.x, b.y, b.ancho, b.alto);
 }
 
+/* El velo de las verticales: transparente arriba, oscuro donde está el texto. */
+function velo(ctx, b) {
+  const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.alto);
+  g.addColorStop(0, 'rgba(20,24,20,0)');
+  g.addColorStop(.4, 'rgba(20,24,20,.66)');
+  g.addColorStop(1, 'rgba(20,24,20,.88)');
+  ctx.fillStyle = g;
+  ctx.fillRect(b.x, b.y, b.ancho, b.alto);
+}
+
 function sobretitulo(ctx, b) {
-  ctx.fillStyle = SOL;
+  ctx.fillStyle = b.encima ? '#ffc48a' : SOL;
   ctx.font = fuente(b.tam, 700);
   ctx.textBaseline = 'top';
   const letras = b.texto.toUpperCase().split('');
@@ -177,7 +187,7 @@ function sobretitulo(ctx, b) {
 }
 
 function titulo(ctx, b) {
-  ctx.fillStyle = MARCA;
+  ctx.fillStyle = b.encima ? '#ffffff' : MARCA;
   ctx.font = fuente(b.tam, 500);
   ctx.textBaseline = 'top';
   b.lineas.forEach((l, i) => ctx.fillText(l, b.x, b.y + i * b.interlinea));
@@ -191,13 +201,28 @@ function lugar(ctx, b) {
 }
 
 function pie(ctx, b) {
+  /* Sobre la foto el pie es la firma: el isotipo y el enlace. */
+  if (b.encima) {
+    const k = 30 / ISO_ALTO;
+    ctx.save();
+    ctx.translate(b.x, b.y + 2);
+    ctx.scale(k, k);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill(new Path2D(ISO));
+    ctx.restore();
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    ctx.font = fuente(b.tamEnlace, 500);
+    ctx.fillText(b.enlace, b.x + ISO_ANCHO * k + 16, b.y + 2);
+    return;
+  }
   ctx.strokeStyle = TRAZO;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(b.x, b.y - 26);
-  ctx.lineTo(b.x + b.ancho, b.y - 26);
+  ctx.moveTo(b.x, b.y - 16);
+  ctx.lineTo(b.x + b.ancho, b.y - 16);
   ctx.stroke();
-  punto(ctx, b.x + b.ancho, b.y - 26, 7);
+  punto(ctx, b.x + b.ancho, b.y - 16, 6);
 
   ctx.textBaseline = 'top';
   ctx.fillStyle = TINTA_2;
@@ -241,6 +266,7 @@ export async function dibujar(memoria, opciones = {}) {
   for (const b of comp.bloques) {
     if (b.tipo === 'marca') marca(ctx, b);
     else if (b.tipo === 'foto') foto(ctx, b, img);
+    else if (b.tipo === 'velo') velo(ctx, b);
     else if (b.tipo === 'sobretitulo') sobretitulo(ctx, b);
     else if (b.tipo === 'titulo') titulo(ctx, b);
     else if (b.tipo === 'lugar') lugar(ctx, b);

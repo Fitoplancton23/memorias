@@ -44,11 +44,16 @@ for (const [q, m] of casos) {
     ok(`${q}: «${b.tipo}» no entra en la zona de arriba`, b.y >= TAPADO, `(y=${Math.round(b.y)})`);
     ok(`${q}: «${b.tipo}» no entra en la zona de abajo`, b.y + b.alto <= ALTO - TAPADO,
        `(fondo=${Math.round(b.y + b.alto)})`);
+    /* La foto puede ser más ancha que el texto, pero deja su marco adentro. */
+    const borde = b.tipo === 'foto' ? 30 : CAJA.x;
     ok(`${q}: «${b.tipo}» no se sale de costado`,
-       b.x >= CAJA.x - 1 && b.x + b.ancho <= CAJA.x + CAJA.ancho + 1);
+       b.x >= borde - 1 && b.x + b.ancho <= ANCHO - borde + 1);
   }
   /* ---------- 2. nada se encima con nada ---------- */
-  const bs = [...c.bloques].sort((a, b) => a.y - b.y);
+  /* Lo que va a propósito sobre la foto no cuenta como encimado con ella. */
+  const enc = c.bloques.some(b => b.encima);
+  const bs = c.bloques.filter(b => !enc || (b.tipo !== 'foto' && b.tipo !== 'velo'))
+    .sort((a, b) => a.y - b.y);
   for (let i = 1; i < bs.length; i++)
     ok(`${q}: «${bs[i].tipo}» se encima con «${bs[i - 1].tipo}»`,
        bs[i].y >= bs[i - 1].y + bs[i - 1].alto - 1,
@@ -82,8 +87,26 @@ for (const [q, m] of casos) {
   const original = m.foto.ancho / m.foto.alto, dibujada = f.ancho / f.alto;
   ok(`${q}: la foto conserva su proporción`, Math.abs(original - dibujada) / original < 0.01,
      `(${original.toFixed(3)} → ${dibujada.toFixed(3)})`);
-  ok(`${q}: la foto entra entera`, f.ancho <= CAJA.ancho + 1);
+  ok(`${q}: la foto entra entera`, f.x >= 30 && f.x + f.ancho <= ANCHO - 30);
 }
+
+/* Lo que va sobre una vertical no sale de ella, y deja libre al menos tres
+   cuartos de su alto por encima del primer texto. */
+for (const [q, m] of casos.filter(([, m]) => m.foto && m.foto.ancho / m.foto.alto < .85)) {
+  const c = comp(m), f = bloque(c, 'foto');
+  for (const b of c.bloques.filter(b => b.encima))
+    ok(`${q}: «${b.tipo}» queda dentro de la foto`,
+       b.x >= f.x && b.x + b.ancho <= f.x + f.ancho && b.y >= f.y && b.y + b.alto <= f.y + f.alto);
+  const texto = Math.min(...c.bloques.filter(b => b.encima && b.tipo !== 'velo').map(b => b.y));
+  ok(`${q}: el texto no tapa más que el cuarto de abajo`, texto >= f.y + f.alto * .72,
+     `(${Math.round((texto - f.y) / f.alto * 100)}%)`);
+}
+
+/* La foto es lo principal: una apaisada llega casi al borde y una vertical se
+   queda con casi la mitad del alto. */
+ok('una foto apaisada usa el ancho', bloque(comp(COMPLETA), 'foto').ancho >= 980);
+ok('una foto vertical usa el alto',
+   bloque(comp({ ...COMPLETA, foto: { ancho: 900, alto: 1600 } }), 'foto').alto >= ALTO * 0.45);
 
 /* ---------- 4. lo que falta no ocupa lugar, y no se inventa ---------- */
 {
@@ -169,7 +192,7 @@ for (const [q, m] of [['sin foto', { ...COMPLETA, foto: null }],
    empezar por la mitad. Tampoco lo encontró un test: lo encontró la imagen. */
 for (const [q, m] of [['apaisada', { ...COMPLETA, foto: { ancho: 2400, alto: 700 } }],
                       ['cuadrada', { ...COMPLETA, foto: { ancho: 1200, alto: 1200 } }],
-                      ['vertical', { ...COMPLETA, foto: { ancho: 900, alto: 1600 } }],
+                      ['casi cuadrada', { ...COMPLETA, foto: { ancho: 1200, alto: 1400 } }],
                       ['chiquita', { ...COMPLETA, foto: { ancho: 350, alto: 260 } }]]) {
   const c = comp(m);
   const marca = bloque(c, 'marca'), pie = bloque(c, 'pie');

@@ -33,7 +33,8 @@ claro, y nunca detrás de un nombre de persona.
 - **La placa para historias** (`historia.js` y `historia-dibujo.js`): el papel
   con grano, el paisaje a lápiz de la portada abajo y un solo sol, que asoma
   detrás de la foto o sobre el título. El paisaje nunca se mete debajo del
-  texto. Un enlace que no entra se reduce al sitio.
+  texto. Un enlace que no entra se reduce al sitio. Una foto
+  vertical usa todo el alto útil y lleva el texto sobre su borde de abajo.
 - **El destello** entre dos líneas (`Destello.astro`): separador. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.

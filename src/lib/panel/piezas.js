@@ -285,3 +285,13 @@ export function estadoDeMemoria(m, hayPermiso = true) {
     lista.push({ texto: 'Se puede publicar', tono: 'listo' });
   return lista;
 }
+
+/* Qué se ofrece en una fila respecto del antes y hoy. `null` en los pares
+   quiere decir que la tabla todavía no existe: ahí no se ofrece nada, porque
+   un botón que la base va a rechazar es peor que no tenerlo. */
+export function comparacionDe(m, pares) {
+  if (!pares) return null;
+  if (pares.some(p => p.antes_id === m.id)) return 'tiene';
+  if (pares.some(p => p.hoy_id === m.id)) return 'es-hoy';
+  return m.foto_url ? 'agregar' : null;
+}

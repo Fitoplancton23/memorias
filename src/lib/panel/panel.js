@@ -14,7 +14,7 @@ import * as api from './api.js';
 import { parseFecha } from '../../../scripts/fechas.mjs';
 import { montarSelector, leerCoordenadas } from './selector-mapa.js';
 import { cablearFichero, abrirFichero } from './fichero.js';
-import { buscador, filtrar, sinTildes, unico, altaPersona, visorFotos, diferencia, estadoDeMemoria } from './piezas.js';
+import { buscador, filtrar, sinTildes, unico, altaPersona, visorFotos, diferencia, estadoDeMemoria, comparacionDe } from './piezas.js';
 import { comoSeLlama, baseSlug, fila as filaPersona } from '../persona-nueva.js';
 import { encabezado, rotuloBoton } from '../notas.js';
 
@@ -289,6 +289,9 @@ async function precargar() {
 /* Bandeja                                                             */
 /* ------------------------------------------------------------------ */
 
+/* Los pares de antes y hoy. `null` hasta que corra db/28_comparaciones.sql. */
+let pares = null;
+
 async function cargarBandeja(estado) {
   const lista = $('#lista'), err = $('#errBandeja');
   ver(err, false);
@@ -305,6 +308,7 @@ async function cargarBandeja(estado) {
       .catch(() => api.traer('memorias', base));
     contar();
     await precarga?.catch(() => {});
+    pares = await api.traer('comparaciones', 'select=antes_id,hoy_id').catch(() => null);
 
     /* Las notas de todas las memorias de la lista, en UNA consulta. Una por
        fila serían doscientas desde la conexión del pueblo. Y si la tabla
@@ -373,6 +377,11 @@ async function cargarBandeja(estado) {
       for (const e of estadoDeMemoria(m, hayPermiso)) {
         estados.append(Object.assign(document.createElement('span'),
           { className: `estado ${e.tono}`, textContent: e.texto }));
+      }
+      const par = comparacionDe(m, pares);
+      if (par === 'tiene' || par === 'es-hoy') {
+        estados.append(Object.assign(document.createElement('span'), { className: 'estado',
+          textContent: par === 'tiene' ? 'Tiene foto de hoy' : 'Es una foto de hoy' }));
       }
       txt.append(estados);
       li.append(img, txt);
@@ -775,6 +784,32 @@ function acciones(li, m, err) {
       ed.textContent = 'Editar';
       ed.addEventListener('click', () => abrirEdicion(m.id, err));
       fila.append(ed);
+    }
+
+    const par = comparacionDe(m, pares);
+    if (par === 'agregar') {
+      const b = document.createElement('button');
+      b.className = 'enlace';
+      b.textContent = 'Agregar la foto de hoy';
+      b.addEventListener('click', () => abrirFotoDeHoy(m.id, err));
+      fila.append(b);
+    } else if (par === 'tiene') {
+      /* Deshace el par y nada más: las dos memorias quedan como están. */
+      const b = document.createElement('button');
+      b.className = 'enlace';
+      b.textContent = 'Quitar la comparación';
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          await api.borrar('comparaciones', `antes_id=eq.${encodeURIComponent(m.id)}`);
+        } catch (x) {
+          b.disabled = false; err.textContent = x.message; ver(err, true);
+          return;
+        }
+        cargarBandeja(m.estado);
+        if (publicada) pedirReconstruccion('Comparación quitada.', err);
+      });
+      fila.append(b);
     }
 
     if (publicada) {
@@ -1189,8 +1224,39 @@ async function abrirEdicion(id, err) {
   }
 }
 
+/* El asistente de siempre, con el lugar y el punto de la foto vieja ya
+   puestos. La fecha queda vacía: la sabe quien sacó la foto. */
+async function abrirFotoDeHoy(id, err) {
+  try {
+    const [m] = await api.traer('memorias', `select=*&id=eq.${encodeURIComponent(id)}`);
+    if (!m) throw new Error('Esa memoria ya no está.');
+    abrirAsistente();
+    borrador.hoyDe = { id: m.id, titulo: m.titulo || 'sin título' };
+    borrador.titulo = `${m.titulo || 'Sin título'} (hoy)`;
+    borrador.lugar = cacheLugares.find(l => l.id === m.lugar_id) || null;
+    borrador.punto = (m.lat != null && m.lng != null) ? { lat: +m.lat, lng: +m.lng } : null;
+    borrador.precisionPunto = m.precision_punto || (borrador.punto ? 'exacta' : null);
+    pintarFormulario();
+    pintarCintaEdicion();
+    firmaAlAbrir = firmaDelBorrador();
+  } catch (x) {
+    if (err) { err.textContent = x.message; ver(err, true); }
+  }
+}
+
 function pintarCintaEdicion() {
   const c = $('#editando');
+  if (borrador.hoyDe) {
+    c.innerHTML = '';
+    c.append(
+      Object.assign(document.createElement('b'),
+        { textContent: `Foto de hoy de «${borrador.hoyDe.titulo}»` }),
+      Object.assign(document.createElement('small'),
+        { textContent: 'Elegí la foto actual, sacada desde el mismo punto. La comparación '
+          + 'sale al sitio cuando las dos memorias estén publicadas.' }));
+    ver(c, true);
+    return;
+  }
   if (!borrador.id) { ver(c, false); return; }
   c.innerHTML = '';
   const t = document.createElement('b');
@@ -2105,6 +2171,11 @@ async function guardar() {
        formulario muestra la lista entera, así que lo que quedó en pantalla es
        lo que la memoria dice. Sacar a alguien tiene que poder sacarlo. */
     await guardarVinculos(id, urls);
+
+    if (borrador.hoyDe && urls.length && !borrador.parGuardado) {
+      await api.insertar('comparaciones', { antes_id: borrador.hoyDe.id, hoy_id: id });
+      borrador.parGuardado = true;
+    }
 
     listo.textContent = (borrador.id
         ? (borrador.estado === 'aprobada'

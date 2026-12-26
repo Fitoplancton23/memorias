@@ -1,10 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Aportar from '../../components/Aportar.astro';
-import { documentos, D, L } from '../../lib/datos.js';
+import { documentos, comparaciones, D, L } from '../../lib/datos.js';
 import { especial, paresVisibles, lugaresQueFaltan } from '../../lib/especial.js';
 
-const pares = paresVisibles(especial.pares, D);
+const pares = paresVisibles(comparaciones, D);
 const faltan = lugaresQueFaltan(documentos, pares).map(s => L[s]).filter(Boolean);
 const anio = m => m.fecha?.texto || 'dato pendiente';
 const nombreDe = p => L[p.antes.lugares?.[0]]?.nombre || p.antes.titulo;

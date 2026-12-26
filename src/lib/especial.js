@@ -6,8 +6,6 @@ export const especial = {
   bajada: 'Mirá cómo cambió el pueblo',
   desde: '2026-12-01',
   hasta: '2027-10-03',
-  /* { antes: 'slug-de-la-memoria-vieja', hoy: 'slug-de-la-foto-actual' } */
-  pares: [],
 };
 
 /* `dia` es AAAA-MM-DD: así se compara como texto, sin husos horarios. */

@@ -369,6 +369,7 @@ const snapshot = {
   },
   personas, lugares, acontecimientos, documentos,
   familias: listaFamilias,
+  comparaciones: desdeSB?.comparaciones || [],
   anios: Object.values(anios).sort((a, b) => a.anio - b.anio),
   avisos
 };

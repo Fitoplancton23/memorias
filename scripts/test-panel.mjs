@@ -1,7 +1,7 @@
 /* Dos reglas del panel: a quién encuentra el buscador, y qué se escribe al
    guardar una memoria editada. La primera evita duplicar gente; la segunda,
    borrar lo que nadie pidió borrar. */
-import { calza, filtrar, diferencia, estadoDeMemoria } from '../src/lib/panel/piezas.js';
+import { calza, filtrar, diferencia, estadoDeMemoria, comparacionDe } from '../src/lib/panel/piezas.js';
 
 let casos = 0, fallan = 0;
 function igual(nombre, a, b) {
@@ -46,6 +46,13 @@ igual('un punto sin lugar es una ubicación',
 igual('publicada no ofrece publicar', textos({ ...entera, estado: 'aprobada' }), []);
 igual('sin la columna del permiso no se opina de él',
   textos({ ...entera, permiso_publicacion: undefined }, false), []);
+
+const unPar = [{ antes_id: 'a', hoy_id: 'b' }];
+igual('sin la tabla no se ofrece comparar', comparacionDe({ id: 'a', foto_url: 'x' }, null), null);
+igual('la que ya tiene foto de hoy', comparacionDe({ id: 'a', foto_url: 'x' }, unPar), 'tiene');
+igual('la que es foto de hoy no pide otra', comparacionDe({ id: 'b', foto_url: 'x' }, unPar), 'es-hoy');
+igual('con foto se ofrece agregar', comparacionDe({ id: 'c', foto_url: 'x' }, unPar), 'agregar');
+igual('sin foto no hay antes que comparar', comparacionDe({ id: 'c' }, unPar), null);
 
 if (fallan) { console.error(`${fallan} caso(s) del panel fallan`); process.exit(1); }
 console.log(`${casos} casos del panel: todos pasan`);

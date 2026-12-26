@@ -94,7 +94,7 @@ export async function traerTablas({ incluirDemo = false, incluirPendientes = fal
   const raiz = base.endsWith('/') ? base : base + '/';
 
   const [lugares, personas, alias, nucleos, hijos, memorias, apariciones,
-         acontecimientos, memAconts, fotos, memLugares] = await Promise.all([
+         acontecimientos, memAconts, fotos, memLugares, comparaciones] = await Promise.all([
     traer(raiz, key, 'lugares'),
     traerPublico(raiz, key, 'personas'),
     traer(raiz, key, 'persona_alias', { opcional: true }),
@@ -110,6 +110,8 @@ export async function traerTablas({ incluirDemo = false, incluirPendientes = fal
        `lugar_id`, así que el sitio no cambia hasta que alguien cargue el
        segundo lugar de algo. */
     traer(raiz, key, 'memoria_lugares', { opcional: true }),
+    /* Opcional hasta que corra `db/28_comparaciones.sql`. */
+    traer(raiz, key, 'comparaciones', { opcional: true }),
   ]);
 
   const vivo = f => incluirDemo || !f.es_demo;
@@ -257,6 +259,13 @@ export async function traerTablas({ incluirDemo = false, incluirPendientes = fal
       precision_punto: m.precision_punto || '',
     }));
 
+  /* Un par sale sólo si las dos memorias salen: por acá pasa la misma
+     compuerta de moderación y de permiso que por los documentos. */
+  const visibles = porId(memorias, memoriaVisible);
+  const filasComparaciones = comparaciones
+    .filter(c => visibles[c.antes_id] && visibles[c.hoy_id])
+    .map(c => ({ antes: sl(visibles[c.antes_id]), hoy: sl(visibles[c.hoy_id]) }));
+
   /* ---- lugares y acontecimientos ---- */
   const filasLugares = lugares.filter(vivo).map(l => ({
     slug: sl(l), nombre: l.nombre || '', tipo: l.tipo || '',
@@ -289,6 +298,7 @@ export async function traerTablas({ incluirDemo = false, incluirPendientes = fal
       documentos: filasDocumentos,
       lugares: filasLugares,
       acontecimientos: filasAcontecimientos,
+      comparaciones: filasComparaciones,
     },
     avisos,
     conteo: {

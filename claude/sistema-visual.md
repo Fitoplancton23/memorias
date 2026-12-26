@@ -21,8 +21,10 @@ claro, y nunca detrás de un nombre de persona.
 
 ## Formas
 
-- **El sol** con su aro y su órbita: portada y cabecera de la línea de tiempo.
-- **El destello** entre dos líneas (`Destello.astro`): separador. También marca
+- **El sol**: portada y cabecera de la línea de tiempo. Sin aros ni órbitas:
+  tantas líneas finas hacían ruido alrededor del nombre.
+- **El destello** (`Destello.astro`): separador, entre dos líneas; en la portada
+  va solo. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.
 

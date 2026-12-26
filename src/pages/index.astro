@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Destello from '../components/Destello.astro';
 import { documentos } from '../lib/datos.js';
 import { parajes } from '../lib/sitio.js';
+import { especial } from '../lib/especial.js';
 import Entrevistas from '../components/Entrevistas.astro';
 
 /* La pantalla de inicio.
@@ -50,6 +51,14 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
 
     {/* Las dos puertas. Mismo tamaño, mismo tratamiento, mismo orden de
         lectura: la única diferencia es la pregunta que contesta cada una. */}
+    {/* Aparece sólo mientras dura el especial. La fecha se mira en el
+        navegador porque el sitio es estático: así se va solo, sin publicar. */}
+    <a class="especial" id="especial" href="/65-anios/" hidden
+       data-desde={especial.desde} data-hasta={especial.hasta}>
+      <span><b>{especial.titulo}</b> {especial.bajada}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+
     <div class="puertas">
       <a class="puerta" href="/mapa/">
         <span class="puerta-vista puerta-mapa" aria-hidden="true">
@@ -107,6 +116,11 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
 </Base>
 
 <script>
+  import { vigente } from '../lib/especial.js';
+
+  const cartel = document.getElementById('especial');
+  if (cartel) cartel.hidden = !vigente(new Date().toLocaleDateString('en-CA'), cartel.dataset);
+
   /* La barra de arriba mide distinto según el ancho y la tipografía, así que
      la altura de la primera pantalla no se adivina en el CSS: se mide. Sin
      esto, en algún ancho el título de las entrevistas asoma por abajo y la
@@ -205,6 +219,17 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
   .inicio-pregunta { margin: 0; font-size: clamp(1.25rem, 3.4vw, 1.75rem);
                      color: var(--tinta); line-height: 1.5; text-wrap: balance; }
 
+  .especial { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+              min-height: 3.25rem; padding: .7rem 1.2rem; border-radius: 999px;
+              background: var(--sol-3); color: var(--crema); text-decoration: none;
+              font-size: 1.0625rem; }
+  .especial b { display: block; font-weight: 600; }
+  .especial:hover { color: #fff; }
+  .especial:focus-visible { outline: 3px solid var(--cursor); outline-offset: 3px; }
+  .especial[hidden] { display: none; }
+  /* La primera pantalla sigue terminando donde termina la pantalla. */
+  .inicio:has(.especial:not([hidden])) .inicio-cab { --sol: clamp(6rem, 18vh, 11rem); }
+
   .puertas { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* `1fr` las dos y el mismo alto de vista: ninguna puede quedar más grande
      que la otra. La jerarquía pareja la sostiene la grilla. */
@@ -287,6 +312,9 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
     .puerta-texto { padding: .45rem .5rem .1rem; }
     .inicio-cab :global(.inicio-destello) { margin: .6rem 0 .4rem; }
     .puertas { gap: .8rem; }
+    /* Con el cartel puesto, el sol cede su lugar: las puertas van primero. */
+    .inicio:has(.especial:not([hidden])) .inicio-cab { --sol: 4.5rem; }
+    .inicio:has(.especial:not([hidden])) .puerta-vista { height: 5rem; }
   }
 
   .inicio-cab, .puerta, .inicio-empuje { animation: llega .55s cubic-bezier(.22,.7,.3,1) backwards; }

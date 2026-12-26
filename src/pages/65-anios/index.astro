@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import Aportar from '../../components/Aportar.astro';
+import { documentos, D, L } from '../../lib/datos.js';
+import { especial, paresVisibles, lugaresQueFaltan } from '../../lib/especial.js';
+
+const pares = paresVisibles(especial.pares, D);
+const faltan = lugaresQueFaltan(documentos, pares).map(s => L[s]).filter(Boolean);
+const anio = m => m.fecha?.texto || 'dato pendiente';
+const nombreDe = p => L[p.antes.lugares?.[0]]?.nombre || p.antes.titulo;
+const permiso = 'Adjunto las fotos.\nQuién las sacó y en qué año: ';
+---
+<Base titulo={especial.titulo}
+      descripcion="65 años de Aristóbulo del Valle: fotos de antes y de hoy. Compartí las tuyas.">
+  <div class="esp">
+    <h1>{especial.titulo}</h1>
+    <p class="esp-bajada">{especial.bajada}. ¿Tenés fotos de antes y de ahora? Sumalas.</p>
+
+    <Aportar que="Compartí tu antes/después"
+             como="Mandanos la foto vieja, la actual o las dos."
+             mensaje={`Hola, quiero compartir mi antes/después para el especial de los 65 años.\n${permiso}`}
+             tema="Mi antes/después para los 65 años" />
+
+    {pares.map((p, i) => (
+      <section class="par" data-par>
+        <h2>{nombreDe(p)}</h2>
+        <button type="button" class="par-foto" aria-label="Cambiar entre antes y hoy">
+          <img class="antes" src={p.antes.archivo} alt={`Antes: ${p.antes.titulo}`} loading="lazy" />
+          <img class="hoy" src={p.hoy.archivo} alt={`Hoy: ${p.hoy.titulo}`} loading="lazy" />
+        </button>
+        <div class="par-botones">
+          <button type="button" data-ver="antes" aria-pressed="true">Antes<small>{anio(p.antes)}</small></button>
+          <button type="button" data-ver="hoy" aria-pressed="false">Hoy<small>{anio(p.hoy)}</small></button>
+        </div>
+        <p class="par-mas">
+          <a href={`/memorias/${p.antes.slug}/`}>Ver la foto de antes</a>
+          <a href={`/memorias/${p.hoy.slug}/`}>Ver la de hoy</a>
+        </p>
+      </section>
+    ))}
+
+    {faltan.length > 0 && (
+      <section class="faltan">
+        <h2>Ayudanos con estos lugares</h2>
+        {faltan.map(l => (
+          <Aportar id={`falta-${l.slug}`} que={l.nombre} como="¿Tenés una foto actual?"
+                   mensaje={`Hola, quiero compartir una foto de ${l.nombre} para el especial de los 65 años.\n${permiso}`}
+                   tema={`Foto de ${l.nombre}`} />
+        ))}
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  for (const par of document.querySelectorAll('[data-par]')) {
+    const botones = [...par.querySelectorAll('[data-ver]')];
+    const ver = cual => {
+      par.classList.toggle('en-hoy', cual === 'hoy');
+      for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.ver === cual));
+    };
+    for (const b of botones) b.addEventListener('click', () => ver(b.dataset.ver));
+    par.querySelector('.par-foto').addEventListener('click',
+      () => ver(par.classList.contains('en-hoy') ? 'antes' : 'hoy'));
+  }
+</script>
+
+<style>
+  .esp { max-width: 40rem; margin: 0 auto; padding-bottom: 3rem; }
+  h1 { color: var(--sol-3); margin-bottom: .3rem; }
+  h2 { font-size: 1.25rem; color: var(--marca); text-transform: none; letter-spacing: normal; }
+  .esp-bajada { font-size: 1.125rem; margin-top: 0; }
+  .par, .faltan { margin-top: 2.5rem; }
+  /* Las dos fotos ocupan la misma celda y se ven enteras: recortar una
+     correría el encuadre, que es lo que hace comparable el par. */
+  .par-foto { display: grid; width: 100%; padding: 0; border: 1px solid var(--linea);
+              border-radius: .6rem; background: var(--panel-2); cursor: pointer; overflow: hidden; }
+  .par-foto img { grid-area: 1 / 1; width: 100%; height: 100%; aspect-ratio: 4 / 3;
+                  object-fit: contain; transition: opacity .4s; }
+  .par-foto .hoy, .en-hoy .par-foto .antes { opacity: 0; }
+  .en-hoy .par-foto .hoy { opacity: 1; }
+  .par-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .7rem; }
+  .par-botones button { min-height: 3.5rem; font: inherit; font-size: 1.125rem; cursor: pointer;
+                        display: grid; place-content: center; border-radius: .6rem;
+                        border: 1px solid var(--linea-viva); background: var(--panel); color: var(--tinta); }
+  .par-botones small { font-size: .875rem; }
+  .par-botones button[aria-pressed="true"] { background: var(--marca); border-color: var(--marca); color: #fff; }
+  button:focus-visible { outline: 3px solid var(--cursor); outline-offset: 3px; }
+  .par-mas { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .par-mas a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .faltan :global(.aportar) { margin-top: 1rem; }
+  @media (prefers-reduced-motion: reduce) { .par-foto img { transition: none; } }
+</style>

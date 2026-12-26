@@ -17,28 +17,32 @@
    setenta años escribir un correo es un trámite y mandar un mensaje no.       */
 import { estudio } from '../lib/sitio.js';
 
-const { titulo = '', url = '', clase = '' } = Astro.props;
+/* El especial usa los mismos dos botones con sus propias palabras: se le
+   pasan y el resto queda igual. */
+const { titulo = '', url = '', clase = '', id = 'aportar',
+        que = '¿Podés aportarnos algún dato?', como = 'No dudes en escribirnos.',
+        mensaje = '', tema = '' } = Astro.props;
 
 const sobreQue = titulo ? `la memoria «${titulo}»` : 'el archivo de memorias';
-const cuerpo = titulo
+const cuerpo = mensaje || (titulo
   ? `Hola, quiero aportar un dato sobre ${sobreQue}.\n${url}\n\nLo que sé es: `
-  : `Hola, quiero aportar algo al archivo de memorias de Aristóbulo del Valle.\n\n`;
+  : `Hola, quiero aportar algo al archivo de memorias de Aristóbulo del Valle.\n\n`);
 
 const wa = `https://wa.me/${estudio.whatsapp}?text=${encodeURIComponent(cuerpo)}`;
 /* El asunto va aparte del cuerpo: así el correo llega ya clasificado aunque
    la persona borre todo lo demás antes de escribir. */
-const asunto = titulo ? `Un dato sobre «${titulo}»` : 'Un aporte al archivo de memorias';
+const asunto = tema || (titulo ? `Un dato sobre «${titulo}»` : 'Un aporte al archivo de memorias');
 const mail = `mailto:${estudio.correo}?subject=${encodeURIComponent(asunto)}`
            + `&body=${encodeURIComponent(cuerpo)}`;
 ---
 
-<aside class={`aportar ${clase}`} id="aportar">
+<aside class={`aportar ${clase}`} id={id}>
   {/* Una sola frase, igual en toda la web. La versión larga enumeraba lo que
       podía faltar —quién, cuándo, de quién era— y eso ya está dicho arriba, en
       la ficha, donde cada hueco se nombra solo. Repetirlo acá sonaba a
       instructivo. */}
-  <p class="aportar-que">¿Podés aportarnos algún dato?</p>
-  <p class="aportar-como">No dudes en escribirnos.</p>
+  <p class="aportar-que">{que}</p>
+  <p class="aportar-como">{como}</p>
   <div class="aportar-botones">
     <a class="aportar-wa" href={wa} target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">

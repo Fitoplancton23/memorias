@@ -1,12 +1,13 @@
 ---
 /* El papel.
    -------------------------------------------------------------------------
-   Lámina impresa, no pantalla de instrumento. Dos capas, todas estáticas y
+   Lámina impresa, no pantalla de instrumento. Tres capas, todas estáticas y
    ninguna interactiva, según el moodboard de movimiento:
 
      1. el sol     — la esfera naranja → rojo → vino asomando por un borde, y
                      un reflejo más chico abajo;
-     2. el grano   — la textura del papel, encima de todo lo anterior.
+     2. las órbitas — dos circunferencias finas que la acompañan;
+     3. el grano   — la textura del papel, encima de todo lo anterior.
 
    Va `fixed` y no `absolute`: una hoja de papel no scrollea. `aria-hidden` y
    sin eventos porque no es contenido. Sin `filter: blur()`: los bordes blandos
@@ -22,6 +23,8 @@ const { intensidad = 'normal' } = Astro.props;
 <div class={`papel ${intensidad === 'tenue' ? 'papel-tenue' : ''}`} aria-hidden="true">
   <div class="papel-sol papel-sol-alto"></div>
   <div class="papel-sol papel-sol-bajo"></div>
+  <span class="papel-orbita o1"></span>
+  <span class="papel-orbita o2"></span>
   <div class="papel-grano"></div>
 </div>
 
@@ -38,9 +41,14 @@ const { intensidad = 'normal' } = Astro.props;
     background: radial-gradient(circle closest-side,
       rgba(245,135,31,.24) 0%, rgba(245,135,31,.12) 55%, transparent 100%); }
 
+  .papel-orbita { position: absolute; border-radius: 50%; border: 1px solid rgba(116,23,45,.14); }
+  .o1 { width: 58vw; aspect-ratio: 1; top: -30vw; right: -6vw; }
+  .o2 { width: 44vw; aspect-ratio: 1; bottom: -27vw; left: -8vw; border-color: rgba(87,101,74,.18); }
+
   .papel-grano { position: absolute; inset: 0; background-image: var(--grano); }
 
   .papel-tenue .papel-sol { opacity: .45; }
+  .papel-tenue .papel-orbita { display: none; }
 
   /* Imprimir el archivo es algo que alguien va a querer hacer: el papel de
      verdad no necesita papel dibujado. */

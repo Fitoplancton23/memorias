@@ -38,12 +38,12 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
     <header class="inicio-cab">
       <div class="sol-escena" aria-hidden="true">
         <span class="sol" data-capa="14"></span>
+        <span class="aro" data-capa="22"></span>
+        <span class="orbita" data-capa="8"><i></i><i></i></span>
       </div>
-      <h1>
-        <span class="palabra se-enfoca">Memorias</span>
-        <span class="bajo">de nuestro pueblo</span>
-      </h1>
-      <p class="inicio-parajes">{parajes}</p>
+      {/* El nombre ya está en la barra: repetirlo acá abajo era leer dos veces
+          lo mismo. El título queda para los lectores de pantalla. */}
+      <h1 class="solo-lector">Memorias de nuestro pueblo</h1>
       <Destello clase="inicio-destello" />
       <p class="inicio-pregunta">¡Hola! ¿Cómo te gustaría recorrer las memorias?</p>
     </header>
@@ -174,13 +174,14 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
             min-height: calc(100svh - var(--alto-barra, 3.7rem));
             position: relative; }
   .inicio-cab { text-align: center; display: grid; justify-items: center; position: relative;
-                isolation: isolate; }
+                isolation: isolate;
+                --sol: clamp(9rem, 30vh, 17rem); padding-top: var(--sol); }
 
-  /* El sol. Vive detrás del nombre y hacia la derecha, iluminado desde abajo a
-     la izquierda: bajo las letras queda el naranja y el vino se va afuera. */
+  /* El sol asoma arriba, entero, y la pregunta va debajo: sobre el vino las
+     letras oscuras no se leen. */
   .sol-escena { position: absolute; z-index: -1; pointer-events: none;
-                width: clamp(13rem, 34vw, 23rem); aspect-ratio: 1;
-                left: 52%; top: -5.5rem; }
+                width: var(--sol); aspect-ratio: 1;
+                left: calc(50% - var(--sol) / 2); top: 0; }
   .sol-escena > * { position: absolute; border-radius: 50%;
                     transition: translate .5s ease-out; }
   .sol { inset: 0; opacity: .92;
@@ -190,20 +191,18 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
          -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
                  mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
          animation: sol-crece 1.4s var(--ease) backwards; }
+  .aro { inset: 30% -22% -8% 34%; border: 1px solid rgba(255,255,255,.85);
+         background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 70%); }
+  .orbita { inset: 6% -34% 46%; border: 1px dashed rgba(87,101,74,.45); rotate: -18deg; }
+  .orbita i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--marca); }
+  .orbita i:first-child { left: 78%; top: 3%; }
+  .orbita i:last-child { right: 14%; bottom: 8%; }
   @keyframes sol-crece { from { opacity: 0; scale: .85; } }
 
-  .inicio-cab h1 { margin: 0; display: grid; justify-items: center; line-height: .95; }
-  .palabra { font-size: clamp(3.6rem, 12vw, 7.6rem); font-weight: 500; letter-spacing: -.045em; }
-  .bajo { font-size: clamp(1rem, 2.7vw, 1.55rem); font-weight: 400; text-transform: uppercase;
-          letter-spacing: .36em; margin: .35rem -.36em 0 0; }
-  .inicio-parajes { margin: 1.1rem 0 0;
-                    font-size: clamp(.8125rem, 1.9vw, .875rem); font-weight: 500;
-                    text-transform: uppercase; letter-spacing: .24em; }
-  /* En la portada el destello va solo, sin sus dos filetes. */
-  .inicio-cab :global(.inicio-destello) { margin: 1.1rem 0 .7rem; }
-  .inicio-cab :global(.inicio-destello)::before,
-  .inicio-cab :global(.inicio-destello)::after { display: none; }
-  .inicio-pregunta { margin: 0; font-size: clamp(1.125rem, 2.6vw, 1.25rem);
+  .solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+                 clip-path: inset(50%); white-space: nowrap; }
+  .inicio-cab :global(.inicio-destello) { width: min(20rem, 70%); margin: 1.1rem 0 .7rem; }
+  .inicio-pregunta { margin: 0; font-size: clamp(1.25rem, 3.4vw, 1.75rem);
                      color: var(--tinta); line-height: 1.5; text-wrap: balance; }
 
   .puertas { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -281,8 +280,7 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
 
   @media (max-width: 40rem) {
     .puertas { grid-template-columns: minmax(0, 1fr); }
-    .sol-escena { left: 45%; top: -3rem; }
-    .bajo { letter-spacing: .24em; margin-right: -.24em; }
+    .inicio-cab { --sol: 9rem; }
     .inicio { min-height: 0; padding-top: 1rem; padding-bottom: 5.5rem; }
     /* Las dos puertas se tienen que ver al llegar, también en el teléfono. */
     .puerta-vista { height: 6.5rem; }

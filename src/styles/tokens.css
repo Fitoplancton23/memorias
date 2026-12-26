@@ -233,9 +233,14 @@ footer.sitio p { margin: 0; }
      barra es "Memorias", y los parajes están en el pie. */
 }
 /* "Aristóbulo del Valle · Salto Encantado" pide unos 350 px: junto al menú no
-   entra hasta los 640 px de ancho. */
+   entra en un renglón hasta los 640 px de ancho. En el teléfono va en dos y en
+   caja normal, y no se esconde: es lo único de la portada que dice de qué
+   pueblo se trata. */
 @media (max-width: 42rem) {
-  header.sitio .marca em { display: none; }
+  header.sitio .envoltorio { gap: .6rem; flex-wrap: nowrap; }
+  header.sitio .marca em { white-space: normal; text-transform: none; letter-spacing: 0;
+                           font-size: .8125rem; line-height: 1.25; text-wrap: balance; }
+  header.sitio nav { gap: .7rem; letter-spacing: .03em; flex: none; }
 }
 
 /* Curvas de nivel: la sierra donde está el pueblo. Van detrás del texto y muy

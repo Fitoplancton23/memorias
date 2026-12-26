@@ -1,0 +1,148 @@
+---
+/* La cabecera del especial por los 65 años.
+   El paisaje y el número salen del afiche; el sol, los hilos y las cuñas son
+   vectores. El monumento al colono pionero se dibuja con los polígonos del
+   archivo de su forma real —no con el del afiche, que lo había deformado—; los
+   cinco tonos del original se pasan a los rojizos del afiche, cara por cara. */
+const TONOS = { a: '#e4603a', b: '#8f2f1f', c: '#a93b26', d: '#cf4c2d', e: '#bd4328' };
+const CARAS = [
+  ['a', '77.498,121.322 316.043,226.351 214.477,255.153'],
+  ['b', '77.498,121.322 183.424,296.646 214.477,255.153'],
+  ['b', '269.542,411.199 183.424,296.646 214.477,255.153'],
+  ['a', '269.542,411.199 183.424,296.646 163.749,300.808'],
+  ['a', '269.542,411.199 268.644,611.916 169.437,775.218 165.44,464.352 129.797,311.865 163.749,300.808'],
+  ['b', '183.424,296.646 173.22,279.756 129.797,311.865 163.749,300.808'],
+  ['a', '425.85,309.612 316.043,226.351 214.477,255.153'],
+  ['c', '425.85,309.612 360.93,391.004 214.477,255.153'],
+  ['a', '349.624,405.454 360.93,391.004 214.477,255.153'],
+  ['c', '349.624,405.454 269.542,411.199 214.477,255.153'],
+  ['d', '349.624,405.454 269.542,411.199 294.514,432.235'],
+  ['e', '425.85,309.612 349.624,405.454 485.853,348.474'],
+  ['a', '418.656,527.51 354.281,487.55 294.514,432.235 349.624,405.454 485.853,348.474'],
+  ['b', '354.281,487.55 294.514,432.235 306.6,506.986'],
+  ['c', '354.281,487.55 300.277,565.545 306.6,506.986'],
+  ['d', '354.281,487.55 268.644,611.916 325.425,669.878'],
+  ['c', '354.281,487.55 411.301,522.945 325.425,669.878'],
+  ['a', '313.213,755.036 388.322,562.262 325.425,669.878'],
+  ['b', '312.01,759.848 388.322,562.262 411.301,522.945 418.656,527.51 336.861,749.526'],
+  ['a', '169.437,775.218 268.644,611.916 325.425,669.878 185.58,773.846'],
+  ['c', '312.01,759.848 325.425,669.878 185.58,773.846'],
+  ['a', '269.351,453.969 269.542,411.199 294.514,432.235'],
+  ['a', '418.656,527.51 354.281,487.55 294.514,432.235'],
+];
+---
+<header class="h65">
+  <h1 class="solo-lector">Especial 65 años de Aristóbulo del Valle</h1>
+
+  <div class="h65-texto">
+    <p class="h65-pueblo" aria-hidden="true">Aristóbulo del Valle</p>
+    <img class="h65-numero" src="/paisaje65/65.webp" alt="65 años" width="740" height="420" />
+    <p class="h65-lema">Nuestra historia, <span>nuestro pueblo</span></p>
+  </div>
+
+  <div class="h65-arte" role="img"
+       aria-label="El monumento al colono pionero sobre una loma, frente al sol, con la selva y un salto de agua">
+    <span class="h65-sol" data-capa="8"></span>
+    <svg class="h65-hilos" data-capa="14" viewBox="740 215 932 665" aria-hidden="true">
+      <g class="ondas">
+        {[0, 1, 2, 3, 4, 5].map(i => (
+          <path d={`M1225 ${272 + i * 22}C1300 ${262 + i * 22} 1350 ${205 + i * 24} 1450 ${222 + i * 22}S1590 ${262 + i * 20} 1690 ${236 + i * 22}`} />
+        ))}
+      </g>
+      <path d="M1010 510C1120 488 1230 450 1340 362S1520 240 1610 234S1670 244 1690 250" />
+      <path class="rombo" d="M1610 224l10 10-10 10-10-10z" />
+    </svg>
+    <img class="h65-capa" data-capa="18" src="/paisaje65/atras.webp" alt="" width="932" height="665" />
+    <svg class="h65-monumento" data-capa="32" viewBox="77 121 409 655" aria-hidden="true">
+      {CARAS.map(([t, puntos]) => <polygon points={puntos} fill={TONOS[t]} />)}
+    </svg>
+    <img class="h65-capa" data-capa="32" src="/paisaje65/adelante.webp" alt="" width="932" height="665" />
+  </div>
+
+  <svg class="h65-cuna arriba" data-capa="24" viewBox="0 0 220 210" aria-hidden="true">
+    <path fill="#ef7d22" d="M0 70L218 154L0 212Z" opacity=".9" />
+    <path fill="#f6a521" d="M0 100L218 154L0 212Z" opacity=".8" />
+    <path fill="#3c6b27" d="M0 16L100 76L0 154Z" />
+  </svg>
+  <svg class="h65-cuna abajo" data-capa="24" viewBox="0 0 470 250" aria-hidden="true">
+    <path fill="#f6a521" d="M0 172L470 92V250H150Z" />
+    <path fill="#ef7d22" d="M140 250L470 0V250Z" opacity=".92" />
+    <path fill="#3c6b27" d="M226 148L470 60V214Z" />
+  </svg>
+</header>
+
+<script>
+  /* La misma profundidad que la portada: cuanto más adelante, más se corre. */
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    const capas = [...document.querySelectorAll('.h65 [data-capa]')];
+    addEventListener('pointermove', e => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      for (const c of capas)
+        c.style.translate = `${(x * c.dataset.capa).toFixed(1)}px ${(y * c.dataset.capa).toFixed(1)}px`;
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  /* De borde a borde: las cuñas y el dibujo salen de la pantalla, como en el
+     afiche. */
+  .h65 { width: 100vw; margin-inline: calc(50% - 50vw);
+         position: relative; isolation: isolate; overflow: clip;
+         display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center;
+         padding-block: 1.5rem 2.5rem; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+                 clip-path: inset(50%); white-space: nowrap; }
+  .h65-texto { display: grid; justify-items: center; text-align: center; padding-left: 2rem;
+               color: var(--marca); position: relative; z-index: 1;
+               animation: llega65 .8s var(--ease) backwards; }
+  .h65-pueblo { margin: 0; padding-bottom: .6rem; border-bottom: 2px solid #b9963f; font-weight: 700;
+                font-size: clamp(1rem, 2vw, 1.6rem); letter-spacing: .26em; text-transform: uppercase; }
+  .h65-numero { width: min(100%, 32rem); height: auto; margin: .6rem 0; }
+  .h65-lema { margin: 0; font-size: clamp(1rem, 1.7vw, 1.4rem); letter-spacing: .28em;
+              text-transform: uppercase; line-height: 1.7; }
+  .h65-lema span { display: block; }
+
+  :global(body:has(.h65)) { overflow-x: clip; }
+
+  .h65-arte { position: relative; aspect-ratio: 932 / 665; justify-self: end;
+              width: min(100%, 100vh); }
+  .h65-arte > * { position: absolute; transition: translate .5s ease-out; }
+  .h65-capa, .h65-hilos { inset: 0; width: 100%; height: 100%; }
+  .h65-capa { animation: aparece65 1.2s var(--ease) backwards; }
+  /* Las medidas salen del afiche: el sol y el pie del monumento están donde
+     estaban en el dibujo. */
+  .h65-sol { left: 7%; top: 1.4%; width: 56.2%; aspect-ratio: 1; border-radius: 50%;
+             background: var(--grano), var(--grano),
+                         linear-gradient(215deg, #ef4f22 8%, #f57a2c 34%, #f9a54c 58%, #fbdcae 86%);
+             -webkit-mask-image: linear-gradient(#000 46%, transparent 64%);
+                     mask-image: linear-gradient(#000 46%, transparent 64%);
+             animation: sale65 1.6s var(--ease) backwards; }
+  .h65-monumento { left: 25.1%; top: 28.2%; width: 12.8%; height: auto; aspect-ratio: 409 / 655;
+                   stroke: rgba(50,12,6,.55); stroke-width: 1.4; stroke-linejoin: round;
+                   animation: aparece65 1.4s var(--ease) backwards; }
+  .h65-hilos { overflow: visible; fill: none; stroke: rgba(60,80,44,.65); }
+  .h65-hilos path { vector-effect: non-scaling-stroke; }
+  .h65-hilos .ondas { stroke: rgba(60,80,44,.22); }
+  .h65-hilos .rombo { fill: #3c6b27; stroke: none; }
+
+  .h65-cuna { position: absolute; z-index: -1; pointer-events: none; transition: translate .5s ease-out; }
+  .h65-cuna.arriba { left: -10px; top: -30px; width: clamp(5rem, 11vw, 10rem); }
+  .h65-cuna.abajo { right: -10px; bottom: -10px; width: clamp(11rem, 28vw, 24rem); z-index: 0; }
+
+  @keyframes aparece65 { from { opacity: 0; } }
+  @keyframes llega65 { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes sale65 { from { opacity: 0; transform: translateY(16%); } }
+
+  @media (max-width: 48rem) {
+    .h65 { grid-template-columns: minmax(0, 1fr); padding-top: 1.2rem; }
+    .h65-texto { padding: 0 1rem; }
+    .h65-arte { justify-self: stretch; width: 100%; }
+    .h65-numero { width: min(86%, 22rem); }
+    .h65-lema { letter-spacing: .16em; }
+    .h65-cuna.arriba { width: 3.5rem; }
+    .h65-cuna.abajo { width: 10rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .h65-texto, .h65-arte > * { animation: none; }
+  }
+</style>

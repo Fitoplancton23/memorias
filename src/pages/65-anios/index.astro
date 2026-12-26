@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Aportar from '../../components/Aportar.astro';
+import Hero65 from '../../components/Hero65.astro';
 import { documentos, comparaciones, D, L } from '../../lib/datos.js';
 import { especial, paresVisibles, lugaresQueFaltan } from '../../lib/especial.js';
 
@@ -16,7 +17,7 @@ const FOTOS = 'M7 3h13v12M4 7h13v13H4zM4 17l4-4 3 3 2-2 4 4M8 11h.01';
 <Base titulo={especial.titulo}
       descripcion="65 años de Aristóbulo del Valle: fotos de antes y de hoy. Compartí las tuyas.">
   <div class="esp">
-    <h1>{especial.titulo}</h1>
+    <Hero65 />
     <p class="esp-bajada">{especial.bajada}. ¿Tenés fotos de antes y de ahora? Sumalas.</p>
 
     <Aportar que="Compartí tu antes/después"
@@ -102,9 +103,12 @@ const FOTOS = 'M7 3h13v12M4 7h13v13H4zM4 17l4-4 3 3 2-2 4 4M8 11h.01';
 
 <style>
   .esp { max-width: 52rem; margin: 0 auto; padding-bottom: 3rem; }
-  h1 { color: var(--sol-3); margin-bottom: .3rem; }
   h2 { font-size: 1.25rem; color: var(--marca); text-transform: none; letter-spacing: normal; }
-  .esp-bajada { font-size: 1.125rem; margin-top: 0; }
+  .esp-bajada { font-size: 1.125rem; margin-top: .5rem; text-align: center; }
+  .esp > :global(.aportar) { max-width: 40rem; margin-inline: auto; }
+  /* Igual que en la portada: papel liso, sin soles de esquina que compitan. */
+  :global(body:has(.esp) .papel) { background: var(--fondo); }
+  :global(body:has(.esp) :is(.papel-sol, .papel-orbita)) { display: none; }
   .par, .faltan { margin-top: 2.5rem; }
   .par { position: relative; isolation: isolate; }
   /* Los hilos con su punto, a los costados de la tarjeta. */

@@ -1,7 +1,7 @@
 /* Pintar la composición. Acá no se decide nada: todas las posiciones vienen
    de `componer()` (src/lib/historia.js, con tests). Esto sólo pasa la tinta.
    ========================================================================= */
-import { componer, ANCHO, ALTO, CAJA, comoSeLeeLaFecha } from './historia.js';
+import { componer, componerPar, ANCHO, ALTO, CAJA, comoSeLeeLaFecha } from './historia.js';
 
 /* Los colores del sitio nuevo: el papel cálido de la portada, el verde de la
    marca y el rojo del sol para la fecha. */
@@ -202,16 +202,16 @@ function lugar(ctx, b) {
 
 function pie(ctx, b) {
   /* Sobre la foto el pie es la firma: el isotipo y el enlace. */
-  if (b.encima) {
+  if (b.encima || b.firma) {
     const k = 30 / ISO_ALTO;
     ctx.save();
     ctx.translate(b.x, b.y + 2);
     ctx.scale(k, k);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = b.firma ? MARCA : '#ffffff';
     ctx.fill(new Path2D(ISO));
     ctx.restore();
     ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    ctx.fillStyle = b.firma ? MARCA : 'rgba(255,255,255,.88)';
     ctx.font = fuente(b.tamEnlace, 500);
     ctx.fillText(b.enlace, b.x + ISO_ANCHO * k + 16, b.y + 2);
     return;
@@ -273,6 +273,43 @@ export async function dibujar(memoria, opciones = {}) {
     else if (b.tipo === 'pie') pie(ctx, b);
   }
   return { canvas: lienzo, composicion: comp, conFoto: !!img, fallo };
+}
+
+/* «Antes» y «Hoy», en una pastilla sobre la esquina de cada foto. */
+function rotulo(ctx, b) {
+  ctx.font = fuente(b.tam, 700);
+  const ancho = ctx.measureText(b.texto).width + 48;
+  ctx.fillStyle = 'rgba(17,22,19,.8)';
+  redondeado(ctx, b.x, b.y, ancho, b.alto, b.alto / 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(b.texto, b.x + 24, b.y + b.alto / 2 + 2);
+}
+
+/** La historia de un antes y después. Sin las dos fotos no hay placa. */
+export async function dibujarPar(par, opciones = {}) {
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ANCHO; lienzo.height = ALTO;
+  const ctx = lienzo.getContext('2d');
+  await esperarTipografias();
+  const fotos = await Promise.all([cargarFoto(par.antes.foto), cargarFoto(par.hoy.foto)]);
+  const capas = await Promise.all(CAPAS.map(c => cargarFoto(`/paisaje/${c}.webp`).catch(() => null)));
+  const con = (i, p) => ({ ...p, ancho: fotos[i].naturalWidth, alto: fotos[i].naturalHeight });
+  const comp = componerPar({ lugar: par.lugar, antes: con(0, par.antes), hoy: con(1, par.hoy) },
+    (t, tam) => { ctx.font = fuente(tam, 700); return ctx.measureText(t).width; }, opciones);
+
+  fondo(ctx);
+  sol(ctx, comp.adorno.sol);
+  paisaje(ctx, comp.adorno.paisaje, capas);
+  for (const b of comp.bloques) {
+    if (b.tipo === 'foto') foto(ctx, b, fotos[b.cual]);
+    else if (b.tipo === 'rotulo') rotulo(ctx, b);
+    else if (b.tipo === 'sobretitulo') sobretitulo(ctx, b);
+    else if (b.tipo === 'titulo') titulo(ctx, b);
+    else if (b.tipo === 'pie') pie(ctx, b);
+  }
+  return lienzo;
 }
 
 export { ANCHO, ALTO, CAJA, comoSeLeeLaFecha };

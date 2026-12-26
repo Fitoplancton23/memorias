@@ -1,4 +1,4 @@
-import { componer, bloque, renglones, comoSeLeeLaFecha, ANCHO, ALTO, ZONA_SEGURA, CAJA }
+import { componer, componerPar, bloque, renglones, comoSeLeeLaFecha, ANCHO, ALTO, ZONA_SEGURA, CAJA }
   from '../src/lib/historia.js';
 
 /* La zona que tapa Instagram se escribe ACÁ con su número, y no se importa
@@ -209,6 +209,24 @@ igual('una palabra más ancha que la caja no se parte', renglones('Mmmmmmmmmmmmm
 igual('texto vacío no da renglones', renglones('   ', 900, 68, medir, 4), []);
 ok('más renglones de los permitidos se rechaza',
    renglones('uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece', 120, 40, medir, 2) === null);
+
+/* ---------- 7 bis. la placa del antes y después ---------- */
+for (const [q, a, h] of [['apaisadas', [1472, 878], [1475, 892]], ['verticales', [900, 1400], [900, 1600]],
+                         ['mezcladas', [1600, 700], [800, 1200]]]) {
+  const f = ([ancho, alto]) => ({ ancho, alto, fecha: null });
+  const c = componerPar({ lugar: 'Rotonda Ruta 7 y avenida Las Américas', antes: f(a), hoy: f(h) }, medir,
+                        { sobre: '65 años', enlace: 'memorias.pages.dev/65-anios' });
+  const [antes, hoy] = c.bloques.filter(b => b.tipo === 'foto');
+  ok(`par ${q}: el antes va arriba del hoy`, antes.y + antes.alto <= hoy.y);
+  for (const [i, [foto, orig]] of [[antes, a], [hoy, h]].entries())
+    ok(`par ${q}: la foto ${i + 1} conserva su proporción`,
+       Math.abs(foto.ancho / foto.alto - orig[0] / orig[1]) < .01);
+  for (const b of c.bloques)
+    ok(`par ${q}: «${b.tipo}» queda fuera de lo que tapa Instagram`,
+       b.y >= TAPADO && b.y + b.alto <= ALTO - TAPADO && b.x >= 30 && b.x + b.ancho <= ANCHO - 30);
+  const [r1, r2] = c.bloques.filter(b => b.tipo === 'rotulo');
+  igual(`par ${q}: sin fecha el rótulo no inventa una`, [r1.texto, r2.texto], ['Antes', 'Hoy']);
+}
 
 /* ---------- 8. el tamaño del lienzo es el de una historia ---------- */
 ok('1080 × 1920', ANCHO === 1080 && ALTO === 1920);

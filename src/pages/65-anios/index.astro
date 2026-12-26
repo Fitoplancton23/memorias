@@ -59,6 +59,16 @@ const FOTOS = 'M7 3h13v12M4 7h13v13H4zM4 17l4-4 3 3 2-2 4 4M8 11h.01';
             </button>
           </div>
         </div>
+        <div class="par-historia">
+          <button type="button" data-historia={JSON.stringify({
+              lugar: nombreDe(p), slug: p.antes.slug,
+              antes: { foto: p.antes.archivo, fecha: p.antes.fecha || null },
+              hoy: { foto: p.hoy.archivo, fecha: p.hoy.fecha || null } })}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M12 3 7.5 7.5M12 3l4.5 4.5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
+            Compartir en historias
+          </button>
+          <p class="par-aviso" hidden aria-live="polite"></p>
+        </div>
         <p class="par-mas">
           <a href={`/memorias/${p.antes.slug}/`}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FOTO} /></svg>Ver la foto de antes</a>
@@ -84,6 +94,51 @@ const FOTOS = 'M7 3h13v12M4 7h13v13H4zM4 17l4-4 3 3 2-2 4 4M8 11h.01';
 
 <script>
   import { gesto } from '../../lib/especial.js';
+  import { dibujarPar } from '../../lib/historia-dibujo.js';
+
+  /* La placa para historias, con las dos fotos. Se arma apenas el par aparece
+     en pantalla: el teléfono sólo abre su menú si se lo piden apenas se toca. */
+  for (const boton of document.querySelectorAll('[data-historia]')) {
+    const datos = JSON.parse(boton.dataset.historia);
+    const aviso = boton.nextElementSibling;
+    const decir = t => { aviso.textContent = t; aviso.hidden = !t; };
+    const url = `${location.origin}/65-anios/`;
+    let archivo = null, lista = null;
+    const preparar = () => lista || (lista = (async () => {
+      const lienzo = await dibujarPar(datos, {
+        sobre: '65 años de Aristóbulo del Valle',
+        enlace: url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+      });
+      const blob = await new Promise((si, no) => lienzo.toBlob(
+        x => x ? si(x) : no(new Error('el navegador no pudo exportar la imagen')), 'image/jpeg', .92));
+      archivo = new File([blob], `antes-y-hoy-${datos.slug}.jpg`, { type: 'image/jpeg' });
+    })().catch(e => { lista = null; throw e; }));
+
+    new IntersectionObserver(([e], o) => {
+      if (e.isIntersecting) { o.disconnect(); preparar().catch(() => {}); }
+    }).observe(boton);
+
+    boton.addEventListener('click', async () => {
+      navigator.clipboard?.writeText(url).catch(() => {});
+      if (!archivo) decir('Armando la imagen…');
+      try { await preparar(); }
+      catch (e) { decir(`No se pudo armar la imagen: ${e.message}`); return; }
+      if (!navigator.canShare?.({ files: [archivo] })) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(archivo);
+        a.download = archivo.name;
+        a.click();
+        decir('Se descargó la imagen. Subila a tu historia de Instagram o Facebook.');
+        return;
+      }
+      decir('En el menú del teléfono elegí Instagram o Facebook y después tu historia.');
+      try { await navigator.share({ files: [archivo] }); }
+      catch (e) {
+        if (e?.name === 'NotAllowedError') decir('La imagen ya está lista. Tocá el botón otra vez.');
+        else if (e?.name !== 'AbortError') decir('El teléfono no quiso compartir la imagen.');
+      }
+    });
+  }
 
   for (const par of document.querySelectorAll('[data-par]')) {
     const botones = [...par.querySelectorAll('[data-ver]')];
@@ -199,6 +254,13 @@ const FOTOS = 'M7 3h13v12M4 7h13v13H4zM4 17l4-4 3 3 2-2 4 4M8 11h.01';
                border-bottom: 0; text-decoration: none; }
   .par-mas a + a { border-left: 1px solid var(--linea); }
   .par-mas svg { width: 1.6rem; height: 1.6rem; }
+  .par-historia { text-align: center; margin-top: .6rem; }
+  .par-historia button { display: inline-flex; align-items: center; gap: .6rem; min-height: 3rem;
+                         padding: 0 1.4rem; font: inherit; font-size: 1.0625rem; cursor: pointer;
+                         border: 1px solid var(--linea-viva); border-radius: 999px;
+                         background: var(--placa); color: var(--tinta); }
+  .par-historia svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .par-aviso { margin: .6rem 0 0; font-size: .9375rem; color: var(--tinta-2); }
   .faltan :global(.aportar) { margin-top: 1rem; }
   @media (max-width: 40rem) {
     .par-hilo { display: none; }

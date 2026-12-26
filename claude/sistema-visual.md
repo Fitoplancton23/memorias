@@ -35,6 +35,9 @@ claro, y nunca detrás de un nombre de persona.
   detrás de la foto o sobre el título. El paisaje nunca se mete debajo del
   texto. Un enlace que no entra se reduce al sitio. Una foto
   vertical usa todo el alto útil y lleva el texto sobre su borde de abajo.
+- **La placa del antes y después** (especial 65 años): el antes arriba y el
+  hoy abajo, las dos enteras y con su rótulo encima, en el mismo lenguaje que
+  la placa de una memoria.
 - **El destello** entre dos líneas (`Destello.astro`): separador. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.

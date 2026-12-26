@@ -279,4 +279,47 @@ export function componer(m = {}, medir, o = {}) {
   return { ancho: ANCHO, alto: ALTO, caja: CAJA, bloques, adorno };
 }
 
+/* La placa de un antes y después: el antes arriba, el hoy abajo, del mismo
+   tamaño de caja para que ninguno pese más que el otro, y las dos enteras.
+   @param p  { lugar, antes: { ancho, alto, fecha }, hoy: { ancho, alto, fecha } } */
+export function componerPar(p, medir, o = {}) {
+  const bloques = [];
+  const sobre = o.sobre || '';
+  let y = CAJA.y;
+  if (sobre) {
+    bloques.push({ tipo: 'sobretitulo', x: CAJA.x, y, ancho: CAJA.ancho, alto: SOBRE * 1.3, texto: sobre, tam: SOBRE });
+    y += SOBRE * 1.3 + 8;
+  }
+  let tam = TITULO_MAX, lineas = null;
+  for (; tam >= TITULO_MIN; tam -= 2) {
+    lineas = renglones(p.lugar, CAJA.ancho, tam, medir, 1);
+    if (lineas) break;
+  }
+  if (!lineas) { tam = TITULO_MIN; lineas = recortar(p.lugar, CAJA.ancho, tam, medir, 1); }
+  bloques.push({ tipo: 'titulo', x: CAJA.x, y, ancho: CAJA.ancho, alto: tam * 1.16, lineas, tam, interlinea: tam * 1.16 });
+  y += tam * 1.16 + 28;
+
+  const altoPie = FIRMA * 1.4;
+  const yPie = CAJA.y + CAJA.alto - altoPie;
+  const ENTRE = 34;
+  const hueco = (yPie - 30 - y - ENTRE) / 2;
+  [['Antes', p.antes], ['Hoy', p.hoy]].forEach(([rotulo, f], i) => {
+    const k = Math.min(FOTO_ANCHO / f.ancho, hueco / f.alto);
+    const w = Math.round(f.ancho * k), h = Math.round(f.alto * k);
+    const foto = { tipo: 'foto', cual: i, x: Math.round((ANCHO - w) / 2),
+                   y: Math.round(y + i * (hueco + ENTRE) + (hueco - h) / 2), ancho: w, alto: h };
+    const texto = [rotulo, comoSeLeeLaFecha(f.fecha)].filter(Boolean).join(' · ');
+    bloques.push(foto, { tipo: 'rotulo', encima: true, x: foto.x + 18, y: foto.y + h - 18 - 60,
+                         ancho: medir(texto, SOBRE) + 48, alto: 60, texto, tam: SOBRE });
+  });
+  bloques.push({ tipo: 'pie', firma: true, x: CAJA.x, y: yPie, ancho: CAJA.ancho, alto: altoPie,
+                 enlace: o.enlace || '', tamEnlace: FIRMA });
+
+  const adorno = {
+    sol: { x: SOL_X, y: CAJA.y - 18, r: SOL_R },
+    paisaje: { x: 0, y: CAJA.y + CAJA.alto, ancho: ANCHO, alto: PAISAJE_ALTO },
+  };
+  return { ancho: ANCHO, alto: ALTO, caja: CAJA, bloques, adorno };
+}
+
 export const bloque = (c, tipo) => c.bloques.find(b => b.tipo === tipo) || null;

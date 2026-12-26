@@ -367,6 +367,7 @@ async function cargarBandeja(estado) {
         m.anio != null ? (m.fecha_texto || m.anio) : null,
         cacheLugares.find(l => l.id === m.lugar_id)?.nombre,
       ].filter(Boolean).join(' · ');
+      if (m.anio != null) txt.querySelector('small').className = 'con-fecha';
       const estados = document.createElement('div');
       estados.className = 'estados';
       for (const e of estadoDeMemoria(m, hayPermiso)) {
@@ -770,7 +771,7 @@ function acciones(li, m, err) {
        permiso, que está acá al lado. */
     if ((!publicada || puede) && !(publicada && faltaPermiso)) {
       const ed = document.createElement('button');
-      ed.className = 'enlace';
+      ed.className = 'enlace editar';
       ed.textContent = 'Editar';
       ed.addEventListener('click', () => abrirEdicion(m.id, err));
       fila.append(ed);
@@ -782,7 +783,7 @@ function acciones(li, m, err) {
          mal y hay que mirarlo con calma: la memoria vuelve a la bandeja de sin
          revisar, que es donde se trabaja. */
       const baja = document.createElement('button');
-      baja.className = 'enlace';
+      baja.className = 'enlace despublicar';
       baja.textContent = 'Despublicar';
       baja.addEventListener('click', async () => {
         baja.disabled = true; baja.textContent = 'Bajando…';
@@ -814,7 +815,7 @@ function acciones(li, m, err) {
     if (!puede || faltaPermiso) { accionEliminar(li, m, err, fila); return; }
 
     const ok = document.createElement('button');
-    ok.className = 'principal';
+    ok.className = 'principal al-sitio';
     ok.textContent = 'Publicar';
     ok.addEventListener('click', async () => {
       ok.disabled = true; ok.textContent = 'Publicando…';
@@ -860,7 +861,7 @@ function accionEliminar(li, m, err, zona) {
   if (m.permiso_publicacion === false) return;
 
   const borrar = document.createElement('button');
-  borrar.className = 'enlace peligro';
+  borrar.className = 'enlace peligro eliminar';
   borrar.textContent = 'Eliminar';
   zona.append(borrar);
 

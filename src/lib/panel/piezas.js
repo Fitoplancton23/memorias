@@ -269,3 +269,19 @@ export function visorFotos(fotos, desde = 0) {
   cerrar.focus();
   return salir;
 }
+
+/* Qué le falta a una memoria de la bandeja, para decirlo en la fila.
+   Que falte el año o el lugar no frena nada: es un dato que se muestra. Lo
+   único que frena es el permiso, y por eso «Se puede publicar» mira sólo eso.
+   Un punto marcado sin lugar es una ubicación: no se cuenta como hueco. */
+export function estadoDeMemoria(m, hayPermiso = true) {
+  const lista = [];
+  const falta = texto => lista.push({ texto, tono: 'falta' });
+  if (hayPermiso && m.permiso_publicacion === false) falta('Pidieron que no se publique');
+  else if (hayPermiso && m.permiso_publicacion !== true) falta('Falta permiso');
+  if (m.anio == null) falta('Año: dato pendiente');
+  if (!m.lugar_id && m.lat == null) falta('Lugar: dato pendiente');
+  if (m.estado === 'pendiente' && hayPermiso && m.permiso_publicacion === true)
+    lista.push({ texto: 'Se puede publicar', tono: 'listo' });
+  return lista;
+}

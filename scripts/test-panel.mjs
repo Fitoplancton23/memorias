@@ -1,7 +1,7 @@
 /* Dos reglas del panel: a quién encuentra el buscador, y qué se escribe al
    guardar una memoria editada. La primera evita duplicar gente; la segunda,
    borrar lo que nadie pidió borrar. */
-import { calza, filtrar, diferencia } from '../src/lib/panel/piezas.js';
+import { calza, filtrar, diferencia, estadoDeMemoria } from '../src/lib/panel/piezas.js';
 
 let casos = 0, fallan = 0;
 function igual(nombre, a, b) {
@@ -31,6 +31,21 @@ igual('suma, cambia y saca sólo lo que cambió',
 igual('lo que el formulario no muestra no cuenta como cambio',
   diferencia([{ url: 'a', orden: 1, ancho: 800, pie: 'x' }], [{ url: 'a', orden: 1 }], 'url', ['orden']),
   { sumar: [], cambiar: [], sacar: [] });
+
+const textos = (m, p) => estadoDeMemoria(m, p).map(e => e.texto);
+const entera = { estado: 'pendiente', permiso_publicacion: true, anio: 1962, lugar_id: 'l' };
+igual('entera y con permiso', textos(entera), ['Se puede publicar']);
+igual('sin año ni lugar se puede publicar igual, y lo dice',
+  textos({ ...entera, anio: null, lugar_id: null }),
+  ['Año: dato pendiente', 'Lugar: dato pendiente', 'Se puede publicar']);
+igual('sin preguntar no se puede publicar',
+  textos({ ...entera, permiso_publicacion: null }), ['Falta permiso']);
+igual('pidieron bajarla', textos({ ...entera, permiso_publicacion: false }), ['Pidieron que no se publique']);
+igual('un punto sin lugar es una ubicación',
+  textos({ ...entera, lugar_id: null, lat: -27.1 }), ['Se puede publicar']);
+igual('publicada no ofrece publicar', textos({ ...entera, estado: 'aprobada' }), []);
+igual('sin la columna del permiso no se opina de él',
+  textos({ ...entera, permiso_publicacion: undefined }, false), []);
 
 if (fallan) { console.error(`${fallan} caso(s) del panel fallan`); process.exit(1); }
 console.log(`${casos} casos del panel: todos pasan`);

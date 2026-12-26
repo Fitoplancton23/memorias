@@ -14,7 +14,7 @@ import * as api from './api.js';
 import { parseFecha } from '../../../scripts/fechas.mjs';
 import { montarSelector, leerCoordenadas } from './selector-mapa.js';
 import { cablearFichero, abrirFichero } from './fichero.js';
-import { buscador, filtrar, sinTildes, unico, altaPersona, visorFotos, diferencia } from './piezas.js';
+import { buscador, filtrar, sinTildes, unico, altaPersona, visorFotos, diferencia, estadoDeMemoria } from './piezas.js';
 import { comoSeLlama, baseSlug, fila as filaPersona } from '../persona-nueva.js';
 import { encabezado, rotuloBoton } from '../notas.js';
 
@@ -51,6 +51,8 @@ let quienSoy = null;
    que el permiso no se está guardando, que es lo único que no se puede
    dejar pasar en silencio. */
 let hayPermiso = true;
+/* La bajada de lugares y personas, para que la bandeja pueda nombrar el lugar. */
+let precarga = null;
 
 function vacio() {
   return {
@@ -102,10 +104,16 @@ export async function arrancar() {
   $('#siguiente').addEventListener('click', alSiguiente);
   $$('[data-saltear]').forEach(b => b.addEventListener('click', saltear));
   $$('.filtro').forEach(b => b.addEventListener('click', () => {
-    $$('.filtro').forEach(x => x.classList.toggle('activo', x === b));
+    $$('.filtro').forEach(x => {
+      x.classList.toggle('activo', x === b);
+      x.setAttribute('aria-pressed', x === b);
+    });
+    $('#tituloLista').textContent = b.querySelector('span').firstChild.textContent;
     cargarBandeja(b.dataset.estado);
+    $('#tituloLista').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }));
   $('#publicar').addEventListener('click', alPublicar);
+  cablearLateral();
 
   cablearFoto();
   cablearFecha();
@@ -214,7 +222,30 @@ async function entrarAlPanel() {
     .then(() => true).catch(() => false);
   ver($('#sinPermiso'), !hayPermiso);
 
-  await Promise.all([precargar(), cargarBandeja('pendiente')]);
+  precarga = precargar();
+  await Promise.all([precarga, cargarBandeja('pendiente')]);
+}
+
+/* La navegación de costado, en pantalla ancha. No abre nada por su cuenta:
+   aprieta los mismos botones que ya existían, para que haya un solo camino. */
+function cablearLateral() {
+  const items = $$('.lateral button[data-ir]');
+  items.forEach(b => b.addEventListener('click', () => {
+    items.forEach(x => x.classList.toggle('activo', x === b));
+    if (b.dataset.ir === 'memorias') return $('#volverMemorias').click();
+    $('#irFichero').click();
+    $(`.ficha-tab[data-que="${b.dataset.ir}"]`).click();
+  }));
+}
+
+/* Cuántas hay de cada clase. Si falla, las opciones quedan sin número. */
+async function contar() {
+  const filas = await api.traer('memorias', 'select=estado&limit=1000').catch(() => null);
+  if (!filas) return;
+  $$('.filtro').forEach(b => {
+    const n = filas.filter(f => f.estado === b.dataset.estado).length;
+    b.querySelector('i').textContent = `: ${n}`;
+  });
 }
 
 /* Cómo se llama quien entró. `administradores.nombre` puede estar vacío —se
@@ -233,13 +264,8 @@ function saludar(admin) {
   const caja = $('#hola');
   if (!caja) return;
   const nombre = comoSeLlamaElAdmin(admin, api.correo());
-  if (!nombre) { ver(caja, false); return; }
-  caja.innerHTML = '';
-  caja.append('Hola, ');
-  const b = document.createElement('b');
-  b.textContent = nombre;
-  caja.append(b, '.');
-  ver(caja, true);
+  if (!nombre) return;
+  caja.textContent = `Hola, ${nombre}`;
 }
 
 /* Las tablas de referencia se bajan una vez y se buscan en memoria. Son pocos
@@ -272,11 +298,13 @@ async function cargarBandeja(estado) {
        todavía no tiene la columna de fecha de carga —db/15_fecha_de_carga.sql—
        la lista sale desordenada en vez de salir rota. Una bandeja sin orden es
        un inconveniente; una bandeja que no carga es una pared. */
-    const columnas = 'id,slug,titulo,fecha_texto,anio,foto_url,estado'
+    const columnas = 'id,slug,titulo,fecha_texto,anio,foto_url,estado,lugar_id,lat'
                    + (hayPermiso ? ',permiso_publicacion,quien_autorizo,aportado_por' : '');
     const base = `select=${columnas}&estado=eq.${estado}&limit=200`;
     const filas = await api.traer('memorias', base + '&order=creada_en.desc')
       .catch(() => api.traer('memorias', base));
+    contar();
+    await precarga?.catch(() => {});
 
     /* Las notas de todas las memorias de la lista, en UNA consulta. Una por
        fila serían doscientas desde la conexión del pueblo. Y si la tabla
@@ -335,8 +363,17 @@ async function cargarBandeja(estado) {
       txt.className = 'crece';
       txt.innerHTML = '<b></b><small></small>';
       txt.querySelector('b').textContent = m.titulo || '(sin título)';
-      txt.querySelector('small').textContent =
-        [m.fecha_texto || (m.anio ?? 'sin fecha')].join(' · ');
+      txt.querySelector('small').textContent = [
+        m.anio != null ? (m.fecha_texto || m.anio) : null,
+        cacheLugares.find(l => l.id === m.lugar_id)?.nombre,
+      ].filter(Boolean).join(' · ');
+      const estados = document.createElement('div');
+      estados.className = 'estados';
+      for (const e of estadoDeMemoria(m, hayPermiso)) {
+        estados.append(Object.assign(document.createElement('span'),
+          { className: `estado ${e.tono}`, textContent: e.texto }));
+      }
+      txt.append(estados);
       li.append(img, txt);
 
       /* Aprobar se ofrece sólo a quien puede. Mostrar el botón y que la base
@@ -706,11 +743,6 @@ function acciones(li, m, err) {
          botón de nuevo en cada fila. */
       const caja = document.createElement('span');
       caja.className = 'falta-permiso';
-      const n = document.createElement('small');
-      n.className = 'falta';
-      n.textContent = m.permiso_publicacion === false
-        ? 'Pidieron que no se publique'
-        : 'Falta el permiso de quien la aportó';
       const anotar = document.createElement('button');
       anotar.className = 'enlace';
       anotar.textContent = m.permiso_publicacion === false
@@ -719,7 +751,7 @@ function acciones(li, m, err) {
          cargar la memoria: obligar a abrir el formulario entero para anotar
          una sola respuesta es la clase de fricción que hace que no se anote. */
       anotar.addEventListener('click', () => formularioPermiso(zona, m, pintar, err));
-      caja.append(n, anotar);
+      caja.append(anotar);
       zona.append(caja);
     }
     zona.append(fila);
@@ -756,7 +788,7 @@ function acciones(li, m, err) {
         baja.disabled = true; baja.textContent = 'Bajando…';
         try {
           await api.actualizar('memorias', m.id, { estado: 'pendiente' });
-          li.remove();
+          li.remove(); contar();
         } catch (x) {
           baja.disabled = false; baja.textContent = 'Despublicar';
           err.textContent = x.message; ver(err, true);
@@ -788,7 +820,7 @@ function acciones(li, m, err) {
       ok.disabled = true; ok.textContent = 'Publicando…';
       try {
         await aprobarMemoria(m.id);
-        li.remove();
+        li.remove(); contar();
       } catch (x) {
         ok.disabled = false; ok.textContent = 'Publicar';
         err.textContent = x.message; ver(err, true);
@@ -859,7 +891,7 @@ function accionEliminar(li, m, err, zona) {
           .then(f => f.map(x => x.url)).catch(() => []))].filter(Boolean);
         await Promise.all([...new Set(urls)].map(u => api.borrarFoto(u)));
         await api.borrar('memorias', `id=eq.${encodeURIComponent(m.id)}`);
-        li.remove();
+        li.remove(); contar();
       } catch (x) {
         caja.replaceWith(borrar);
         err.textContent = x.message; ver(err, true);

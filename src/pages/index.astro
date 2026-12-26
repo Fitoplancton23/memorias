@@ -29,6 +29,15 @@ const conFoto = documentos.filter(d => d.archivo && d.fecha?.ref)
   .sort((a, b) => a.fecha.ref - b.fecha.ref);
 const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)],
                               conFoto[conFoto.length - 1]].filter(Boolean))];
+
+/* Las lomas del Cuña Pirú delante del sol: anchas y bajas, sin picos, que se
+   van por los costados más allá del disco. Van de atrás hacia adelante y cada
+   una tapa a la anterior, como se ven desde el mirador. */
+const LOMAS = [
+  'M-160 254C-90 254 -30 222 50 222S180 264 262 262S380 228 440 228S530 248 560 250',
+  'M-160 284C-90 284 -30 292 50 286S190 248 280 250S440 292 560 284',
+  'M-160 306C-80 302 10 274 104 276S250 320 346 316S480 288 560 292',
+];
 ---
 <Base titulo={null}
       descripcion={`Archivo de memorias de ${parajes}. Recorrelo por el mapa o por la línea de tiempo.`}>
@@ -38,9 +47,20 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
         esta pantalla a elegir por dónde entrar. */}
     <header class="inicio-cab">
       <div class="sol-escena" aria-hidden="true">
-        <span class="sol" data-capa="14"></span>
-        <span class="aro" data-capa="22"></span>
-        <span class="orbita" data-capa="8"><i></i><i></i></span>
+        {/* Las calles del pueblo asoman por detrás del sol. */}
+        <span class="trama" data-capa="27.5"><i></i></span>
+        <span class="sol" data-capa="17.5"></span>
+        <svg class="lomas" data-capa="17.5" viewBox="-160 0 720 400" focusable="false">
+          {[1, 2].map(n => (
+            <mask id={`tras-${n}`} maskUnits="userSpaceOnUse" x="-160" y="0" width="720" height="400">
+              <rect x="-160" width="720" height="400" fill="#fff" />
+              {LOMAS.slice(n).map(d => <path d={`${d}V600H-160Z`} fill="#000" />)}
+            </mask>
+          ))}
+          {LOMAS.map((d, i) => (
+            <g mask={i < 2 ? `url(#tras-${i + 1})` : undefined}><path class="filo" d={d} /></g>
+          ))}
+        </svg>
       </div>
       {/* El nombre ya está en la barra: repetirlo acá abajo era leer dos veces
           lo mismo. El título queda para los lectores de pantalla. */}
@@ -143,7 +163,7 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
   }
 
   /* Profundidad: las capas del sol se corren unos pocos píxeles siguiendo el
-     puntero —cada una lo suyo, de 8 a 22—. Sólo con mouse y si no se pidió
+     puntero —cada una lo suyo, de 17,5 a 27,5—. Sólo con mouse y si no se pidió
      quietud; en un teléfono no hay puntero y no pasa nada. */
   if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
     const capas = [...document.querySelectorAll('[data-capa]')];
@@ -196,8 +216,8 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
   .sol-escena { position: absolute; z-index: -1; pointer-events: none;
                 width: var(--sol); aspect-ratio: 1;
                 left: calc(50% - var(--sol) / 2); top: 0; }
-  .sol-escena > * { position: absolute; border-radius: 50%;
-                    transition: translate .5s ease-out; }
+  .sol-escena > * { position: absolute; transition: translate .5s ease-out; }
+  .sol { border-radius: 50%; }
   .sol { inset: 0; opacity: .92;
          background: var(--grano),
            radial-gradient(circle at 26% 74%, rgba(255,214,150,.55) 0%, var(--sol-1) 30%,
@@ -205,12 +225,27 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
          -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
                  mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
          animation: sol-crece 1.4s var(--ease) backwards; }
-  .aro { inset: 30% -22% -8% 34%; border: 1px solid rgba(255,255,255,.85);
-         background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 70%); }
-  .orbita { inset: 6% -34% 46%; border: 1px dashed rgba(87,101,74,.45); rotate: -18deg; }
-  .orbita i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--marca); }
-  .orbita i:first-child { left: 78%; top: 3%; }
-  .orbita i:last-child { right: 14%; bottom: 8%; }
+  /* Las lomas viajan con el sol pero lo sobrepasan, y se apagan en las
+     puntas. Van en el verde del isotipo, que se lee sobre el sol y sobre el
+     papel. */
+  .sol-escena > .lomas { left: -40%; top: 0; width: 180%; height: 100%; fill: none;
+                         stroke: var(--marca); stroke-width: 2; stroke-linecap: round;
+                         -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+                                 mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+                         animation: sol-crece 1.4s var(--ease) backwards; }
+  .lomas .filo { vector-effect: non-scaling-stroke; }
+  .lomas > g:nth-of-type(1) { opacity: .65; }
+  .lomas > g:nth-of-type(2) { opacity: .8; }
+
+  /* La trama urbana: las calles reales del casco, sin nombres ni rumbos, más
+     anchas que el sol y apagándose hacia los bordes para no llegar al texto. */
+  .sol-escena > .trama { inset: -14% -105%;
+                         -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+                                 mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+                         animation: sol-crece 1.8s var(--ease) backwards; }
+  .trama i { position: absolute; inset: 0; background: var(--sol-3); opacity: .42;
+             -webkit-mask: url('/mapa/sol-calles.svg') center / cover no-repeat;
+                     mask: url('/mapa/sol-calles.svg') center / cover no-repeat; }
   @keyframes sol-crece { from { opacity: 0; scale: .85; } }
 
   .solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
@@ -329,7 +364,7 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
   @media (prefers-reduced-motion: reduce) {
     .inicio-cab, .puerta, .inicio-empuje { animation: none; }
     .puerta, .puerta:hover, .puerta-mapa img, .puerta-fotos img { transition: none; translate: none; }
-    .sol { animation: none; }
+    .sol, .sol-escena > .lomas, .sol-escena > .trama { animation: none; }
     .inicio-baja svg { animation: none; }
   }
 </style>

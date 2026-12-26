@@ -94,10 +94,14 @@ import { tituloSitio } from '../../lib/sitio.js';
       <p>¿Por dónde empezamos?</p>
     </div>
 
+    {/* Cargar es hacer algo nuevo; validar y editar son dos listas. Por eso
+        no comparten forma: un círculo solo, arriba, y abajo las dos listas. */}
+    <button type="button" id="nueva">
+      <span aria-hidden="true">+</span>
+      Cargar una memoria
+    </button>
+
     <div class="opciones">
-      <button type="button" class="opcion" id="nueva">
-        <b>Cargar una memoria</b><span>Una foto o un relato nuevo</span>
-      </button>
       <button type="button" class="opcion filtro activo" data-estado="pendiente" aria-pressed="true">
         <b>Validar memorias</b><span>Sin revisar<i></i></span>
       </button>
@@ -916,7 +920,7 @@ import { tituloSitio } from '../../lib/sitio.js';
     .portada p { margin: 0; color: var(--tinta-2); }
     .opciones { display: grid; gap: .7rem;
                 grid-template-columns: 1fr; }
-    @media (min-width: 40rem) { .opciones { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 40rem) { .opciones { grid-template-columns: repeat(2, 1fr); } }
     .opcion { display: flex; flex-direction: column; gap: .2rem; text-align: left;
               min-height: 5.2rem; padding: 1rem 1.2rem; color: var(--tinta);
               background: var(--placa); border: 2px solid var(--linea);
@@ -925,8 +929,20 @@ import { tituloSitio } from '../../lib/sitio.js';
     .opcion span { font-size: .95rem; color: var(--tinta-2); }
     .opcion i { font-style: normal; }
     .opcion:hover { border-color: var(--linea-viva); }
-    #nueva { background: var(--marca); border-color: var(--marca); color: var(--crema); }
-    #nueva span { color: var(--crema); }
+    /* Sólo el + va adentro del círculo. El texto queda afuera, debajo: un
+       signo solo no le dice a nadie qué va a pasar. Se toca cualquiera de los
+       dos. */
+    #nueva { display: flex; flex-direction: column; align-items: center; gap: .5rem;
+             width: max-content; margin: 0 auto 1.4rem; padding: 0; border: 0;
+             background: none; color: var(--tinta); font-size: .95rem; font-weight: 500; }
+    #nueva span { display: grid; place-items: center; width: 4rem; height: 4rem;
+                  padding-bottom: .25rem; border-radius: 50%; background: var(--marca);
+                  color: var(--crema); font-size: 2.4rem; font-weight: 300; line-height: 1;
+                  box-shadow: 0 6px 16px rgba(51, 64, 43, .26); transition: scale .2s var(--ease); }
+    #nueva:hover span { scale: 1.06; }
+    #nueva:focus-visible { outline: none; }
+    #nueva:focus-visible span { outline: 2px solid var(--marca); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { #nueva span { transition: none; } }
     .opcion.activo { border-color: var(--marca); background: var(--panel-2); }
     .al-fichero { margin: .9rem 0 0; text-align: center; }
     .al-fichero .enlace { min-height: 2.75rem; }

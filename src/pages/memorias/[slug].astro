@@ -108,7 +108,7 @@ const comoSeLee = f => {
       <div><div class="meta">Año</div>
         <div><a href={`/anios/${d.fecha.ref}/`}>{comoSeLee(d.fecha)}</a></div>
         {d.fecha.texto && d.fecha.texto !== String(d.fecha.ref) && (
-          <div class="imprecisa" style="font-size:.74rem">Cargado como «{d.fecha.texto}»</div>)}
+          <div class="imprecisa" style="font-size:.8125rem">Cargado como «{d.fecha.texto}»</div>)}
       </div>)}
   </div>
 
@@ -172,15 +172,15 @@ const comoSeLee = f => {
     .placa .ampliar + .ampliar { margin-top: 1rem; }
     .ampliar img { margin: 0 auto; }
     .ampliar-rotulo { display: block; text-align: center; margin-top: .6rem;
-                      font-size: .85rem; color: var(--tinta-2); }
+                      font-size: .9375rem; color: var(--tinta-2); }
     .pasos-linea > div { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; }
     .pasos-linea a { display: block; border: 0; padding: .7rem .8rem; min-height: 48px;
                      border-radius: .9rem; background: var(--panel); }
     .pasos-linea a:hover { background: var(--panel-2); }
     .pasos-linea .sig { grid-column: 2; text-align: right; }
-    .pasos-linea i { display: block; font-style: normal; font-size: .76rem; color: var(--tinta-2); }
-    .pasos-linea b { display: block; font-weight: 400; font-size: .86rem; line-height: 1.3; }
-    .placa-pie { font-family: var(--texto); font-size: .74rem; color: var(--tinta-2);
+    .pasos-linea i { display: block; font-style: normal; font-size: .875rem; color: var(--tinta-2); }
+    .pasos-linea b { display: block; font-weight: 400; font-size: .9375rem; line-height: 1.3; }
+    .placa-pie { font-family: var(--texto); font-size: .8125rem; color: var(--tinta-2);
                  margin: .8rem 0 0; }
     .tiras { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem;
              grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
@@ -190,8 +190,8 @@ const comoSeLee = f => {
     .tiras img, .tiras .sinfoto { width: 64px; height: 48px; object-fit: cover;
                border-radius: .55rem; flex: none; background: var(--panel-2); }
     .tiras .sinfoto { border: 1px dashed var(--linea-viva); }
-    .tiras b { display: block; font-weight: 400; font-size: .84rem; line-height: 1.3; }
-    .tiras i { display: block; font-style: normal; font-size: .72rem; color: var(--tinta-2); }
+    .tiras b { display: block; font-weight: 400; font-size: .9375rem; line-height: 1.3; }
+    .tiras i { display: block; font-style: normal; font-size: .8125rem; color: var(--tinta-2); }
     .tiras .tira-por { color: var(--tinta); }
   </style>
 </Base>

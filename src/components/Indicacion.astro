@@ -120,17 +120,17 @@ const { clave, texto, debajoDe } = Astro.props;
   .indicacion.yendose { opacity: 0; visibility: hidden;
                         transition: opacity .3s ease, visibility 0s .3s; }
 
-  .indicacion p { margin: 0; font-size: .95rem; line-height: 1.4; color: var(--tinta); }
+  .indicacion p { margin: 0; font-size: 1.0625rem; line-height: 1.4; color: var(--tinta); }
 
   .ind-ok { flex: none; pointer-events: auto; cursor: pointer;
             border: 0; border-radius: 1.4rem; padding: .5rem 1rem; min-height: 2.75rem;
             background: var(--tinta); color: var(--placa);
-            font-family: var(--texto); font-size: .9rem; }
+            font-family: var(--texto); font-size: 1rem; }
   .ind-ok:hover { opacity: .88; }
 
   @media (max-width: 760px) {
     .indicacion { padding: .6rem .6rem .6rem .9rem; gap: .6rem; }
-    .indicacion p { font-size: .9rem; }
+    .indicacion p { font-size: 1rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .indicacion { transition: none; }

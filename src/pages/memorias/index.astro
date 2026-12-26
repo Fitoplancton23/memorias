@@ -552,7 +552,7 @@ const listaLugares = lugares
   .f-abrir { display: flex; align-items: center; justify-content: space-between;
              gap: .6rem; width: 100%; min-height: 2.9rem; padding: .5rem .9rem;
              background: none; border: 1px solid var(--linea); border-radius: 2rem;
-             cursor: pointer; font-family: var(--texto); font-size: .95rem;
+             cursor: pointer; font-family: var(--texto); font-size: 1.0625rem;
              color: var(--tinta-2); text-align: left; }
   .f-abrir:hover { border-color: var(--linea-viva); color: var(--tinta); }
   .f-abrir svg { width: 1.1rem; height: 1.1rem; flex: none;
@@ -572,7 +572,7 @@ const listaLugares = lugares
     .hito.recien-llegada .hito-c { transition: box-shadow 1.2s ease 1s; }
   }
 
-  .hito-por { margin: 0 0 .35rem; font-size: .78rem; line-height: 1.35;
+  .hito-por { margin: 0 0 .35rem; font-size: .875rem; line-height: 1.35;
               color: var(--tinta-2); font-style: italic; }
 
     .arch-cab { margin-bottom: 1.6rem; text-align: center; display: grid; justify-items: center;
@@ -592,25 +592,25 @@ const listaLugares = lugares
     .filtros { border-bottom: 1px solid var(--linea);
                padding: .8rem 0 1rem; margin-bottom: 2rem; display: grid; gap: 1rem; }
     .f-grupo { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; align-items: start; }
-    .f-tit { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
+    .f-tit { font-size: .8125rem; letter-spacing: .1em; text-transform: uppercase;
              color: var(--tinta-2); padding-top: .4rem; }
     .f-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
     .chip { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer;
-            font-family: var(--texto); font-size: .78rem; color: var(--tinta);
+            font-family: var(--texto); font-size: .875rem; color: var(--tinta);
             background: none; border: 1px solid var(--linea); border-radius: 2rem;
             padding: .25rem .9rem; min-height: 2.75rem; }
-    .chip i { font-style: normal; font-size: .68rem; color: var(--tinta-2); }
+    .chip i { font-style: normal; font-size: .8125rem; color: var(--tinta-2); }
     .chip:hover { border-color: var(--linea-viva); }
     .chip[hidden] { display: none; }
     .f-mas { border: 0; background: none; cursor: pointer; min-height: 2.75rem; padding: .25rem .6rem;
-             font-family: var(--texto); font-size: .82rem; color: var(--tinta); text-decoration: underline; }
+             font-family: var(--texto); font-size: .875rem; color: var(--tinta); text-decoration: underline; }
     .chip.act { background: var(--tinta); color: #fff; border-color: var(--tinta); }
     .chip.act i { color: rgba(255,255,255,.7); }
 
-    .f-cuenta { margin: .25rem 0 0; font-size: .8rem; color: var(--tinta-2); }
+    .f-cuenta { margin: .25rem 0 0; font-size: .875rem; color: var(--tinta-2); }
     .f-cuenta b { color: var(--tinta); font-weight: 500; }
     .f-limpiar { margin-left: .75rem; border: 0; background: none; cursor: pointer;
-                 font-family: var(--texto); font-size: .76rem; color: var(--cursor);
+                 font-family: var(--texto); font-size: .875rem; color: var(--cursor);
                  text-decoration: underline; padding: 0; }
 
     /* ---- el recorrido ----
@@ -652,7 +652,7 @@ const listaLugares = lugares
          texto y el rótulo quedaba flotando lejos de lo que nombra. Se vio
          sacando una captura. */
       content: attr(data-lugar); position: absolute; top: 2.3rem; opacity: 0;
-      font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+      font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase;
       color: var(--tinta-2); width: max-content; max-width: 11rem;
       transition: opacity .35s ease .15s; }
     .hito.izq[data-lugar]:not([data-lugar=""])::before {
@@ -699,7 +699,7 @@ const listaLugares = lugares
     @keyframes sol-pasa { 0% { opacity: .9; clip-path: circle(8% at 50% 50%); }
                           60% { opacity: .35; } 100% { opacity: 0; clip-path: circle(75% at 50% 50%); } }
     .hito figcaption { position: absolute; z-index: 1; right: 1rem; bottom: 1rem;
-                       background: rgba(24,30,27,.72); color: #fff; font-size: .66rem;
+                       background: rgba(24,30,27,.72); color: #fff; font-size: .8125rem;
                        padding: .15rem .45rem; border-radius: 10px; }
 
     /* El año es el titular: es lo que ordena el archivo. El título de la
@@ -716,28 +716,28 @@ const listaLugares = lugares
                text-transform: none; letter-spacing: 0; color: var(--tinta);
                line-height: 1.3; }
     .hito-c:hover h2 { color: var(--cursor); }
-    .hito-desc { margin: 0 0 .4rem; font-size: .88rem; line-height: 1.55;
+    .hito-desc { margin: 0 0 .4rem; font-size: 1rem; line-height: 1.55;
                  color: var(--tinta-2);
                  /* Tres renglones y basta: el relato entero está en la memoria,
                     y un párrafo largo acá convierte el recorrido en una lista
                     de textos con una foto al lado. */
                  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
                  overflow: hidden; }
-    .hito-meta { margin: 0; font-size: .78rem; color: var(--tinta-2); }
+    .hito-meta { margin: 0; font-size: .875rem; color: var(--tinta-2); }
 
     /* Se pega justo debajo de la barra, y la altura de la barra la mide el
        script: en el teléfono el menú pasa a dos renglones y un valor fijo
        dejaba el rótulo escondido atrás. Se vio en la captura de 390 px. */
     .tl-donde { position: sticky; top: calc(var(--alto-barra, 4.2rem) + .5rem); z-index: 3; width: max-content;
                 margin: 0 auto 1rem; padding: .3rem .85rem; border-radius: 2rem;
-                font-size: .74rem; letter-spacing: .06em; text-transform: uppercase;
+                font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase;
                 color: var(--tinta-2); background: var(--panel);
                 border: 1px solid var(--linea); }
 
     .sin-fecha { margin-top: 3.5rem; padding-top: 2.5rem;
                  border-top: 1px solid var(--linea); }
     .sin-fecha > h2 { font-size: 1.15rem; font-weight: 500; margin: 0 0 .3rem; }
-    .ayuda-sf { margin: 0 0 1.5rem; font-size: .85rem; color: var(--tinta-2);
+    .ayuda-sf { margin: 0 0 1.5rem; font-size: .9375rem; color: var(--tinta-2);
                 max-width: 32rem; }
 
     /* Una sola columna: el espinazo pasa a la izquierda y los hitos cuelgan de
@@ -761,7 +761,7 @@ const listaLugares = lugares
       .hito img, .hito::before, .hito::after { transition: none; }
     }
 
-    .nada { color: var(--tinta-2); font-size: .85rem; padding: 2rem 0; }
+    .nada { color: var(--tinta-2); font-size: .9375rem; padding: 2rem 0; }
 
     @media (max-width: 620px) {
       .f-grupo { grid-template-columns: 1fr; gap: .4rem; }

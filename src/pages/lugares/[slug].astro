@@ -36,7 +36,7 @@ const claves = Object.keys(porAnio).sort();
   {claves.length === 0 && <p class="imprecisa">Todavía no hay material cargado de este lugar.</p>}
   {claves.map(k => (
     <div>
-      <h3 style="font-weight:400;font-size:1rem;margin:1.5rem 0 .25rem">{k}</h3>
+      <h3 style="font-weight:400;font-size:1.0625rem;margin:1.5rem 0 .25rem">{k}</h3>
       <ul class="listado">
         {porAnio[k].map(d => (
           <li><a class="con-foto" href={`/memorias/${d.slug}/`}>

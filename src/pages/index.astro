@@ -202,13 +202,13 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
 
   .inicio-cab h1 { margin: 0; display: grid; justify-items: center; line-height: .95; }
   .palabra { font-size: clamp(3.6rem, 12vw, 7.6rem); font-weight: 500; letter-spacing: -.045em; }
-  .bajo { font-size: clamp(.9rem, 2.7vw, 1.55rem); font-weight: 400; text-transform: uppercase;
+  .bajo { font-size: clamp(1rem, 2.7vw, 1.55rem); font-weight: 400; text-transform: uppercase;
           letter-spacing: .36em; margin: .35rem -.36em 0 0; }
   .inicio-parajes { margin: .8rem 0 0; padding-top: .6rem; border-top: 1px solid var(--linea-viva);
-                    font-size: clamp(.68rem, 1.9vw, .8rem); font-weight: 500;
+                    font-size: clamp(.8125rem, 1.9vw, .875rem); font-weight: 500;
                     text-transform: uppercase; letter-spacing: .24em; }
   .inicio-cab :global(.inicio-destello) { width: min(20rem, 70%); margin: 1.1rem 0 .7rem; }
-  .inicio-pregunta { margin: 0; font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+  .inicio-pregunta { margin: 0; font-size: clamp(1.125rem, 2.6vw, 1.25rem);
                      color: var(--tinta); line-height: 1.5; text-wrap: balance; }
 
   .puertas { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -249,17 +249,17 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
 
   .puerta-texto { display: grid; padding: .7rem .6rem .35rem; }
   .puerta b { font-size: 1.25rem; font-weight: 500; color: var(--marca); }
-  .puerta-pregunta { font-size: 1rem; }
+  .puerta-pregunta { font-size: 1.0625rem; }
   .puerta-ir { width: 2.6rem; height: 2.6rem; margin-right: .3rem; border-radius: 50%;
                display: grid; place-items: center; background: var(--marca); color: var(--panel);
                font-size: 1.15rem; transition: background .3s ease; }
   .puerta:hover .puerta-ir { background: var(--cursor); }
 
-  .credito-mapa { margin: -.7rem .7rem 0; font-size: .66rem; color: var(--tinta-2); }
+  .credito-mapa { margin: -.7rem .7rem 0; font-size: .8125rem; color: var(--tinta-2); }
 
   /* Flotando debajo de las dos puertas y en el eje: señala a las dos por
      igual. Respira despacio para que se note sin tironear. */
-  .inicio-empuje { margin: 0; text-align: center; font-size: .9rem;
+  .inicio-empuje { margin: 0; text-align: center; font-size: 1rem;
                    color: var(--tinta-2); animation: respira-empuje 2.6s ease-in-out infinite; }
   @keyframes respira-empuje { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 
@@ -274,7 +274,7 @@ const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)
     display: inline-flex; align-items: center; gap: .45rem;
     padding: .55rem 1rem .55rem 1.1rem; border-radius: 999px;
     border: 1px solid var(--linea-viva); background: var(--panel);
-    color: var(--tinta); text-decoration: none; font-size: .88rem;
+    color: var(--tinta); text-decoration: none; font-size: 1rem;
     box-shadow: 0 10px 26px -18px rgba(24,30,27,.6);
     transition: opacity .3s ease, transform .3s ease, border-color .2s ease; }
   .inicio-baja svg { width: 1.05rem; height: 1.05rem; color: var(--marca);

@@ -1794,7 +1794,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        escritorio y una en el teléfono: con cuatro apiladas, el pie de la
        tarjeta —donde están las dos salidas— se va fuera de la pantalla. */
     .t-cerca { padding: .9rem 1.1rem 0; }
-    .t-cerca-tit { margin: 0 0 .5rem; font-family: var(--texto); font-size: .76rem;
+    .t-cerca-tit { margin: 0 0 .5rem; font-family: var(--texto); font-size: .875rem;
                    letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-2); }
     .t-cerca ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem;
                   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
@@ -1804,8 +1804,8 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .t-cerca img, .t-cerca .sinfoto { width: 48px; height: 38px; flex: none;
                  object-fit: cover; border-radius: 2px; background: var(--panel-2); }
     .t-cerca .sinfoto { border: 1px dashed var(--linea-viva); }
-    .t-cerca b { display: block; font-weight: 400; font-size: .8rem; line-height: 1.25; }
-    .t-cerca i { display: block; font-style: normal; font-size: .71rem; color: var(--tinta-2); }
+    .t-cerca b { display: block; font-weight: 400; font-size: .875rem; line-height: 1.25; }
+    .t-cerca i { display: block; font-style: normal; font-size: .8125rem; color: var(--tinta-2); }
 
     .marca-mapa { opacity: 0; transition: opacity .4s ease; }
     .capa-marcas.listo .marca-mapa { opacity: 1; transition-delay: calc(var(--orden, 0) * 55ms + .7s); }
@@ -1841,7 +1841,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
 
     .punto-nombre { position: absolute; left: 50%; top: calc(100% + 6px);
                     transform: translateX(-50%); white-space: nowrap;
-                    font-size: .72rem; color: var(--tinta); padding: .1rem .4rem;
+                    font-size: .8125rem; color: var(--tinta); padding: .1rem .4rem;
                     background: rgba(255, 255, 255, .9); border-radius: .25rem;
                     opacity: 0; transition: opacity .15s ease; pointer-events: none; }
     .punto-memoria:hover .punto-nombre,
@@ -1938,7 +1938,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        guion y lo deja en una variable, como el alto de la barra. */
     .cifras-mapa { position: absolute; left: 1.9rem;
                    top: calc(1rem + var(--alto-buscador, 3.6rem) + .55rem);
-                   font-size: .78rem;
+                   font-size: .875rem;
                    color: var(--tinta-2); border-radius: 10px; padding: .5rem .8rem; }
     .cifras-mapa b { font-weight: 500; color: var(--tinta); }
     /* Es un cartel, no un control: no puede quedarse con el clic de un
@@ -1950,7 +1950,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        van abajo y al centro, donde el mapa no tiene nada que mostrar. */
     .sin-ubicar { position: absolute; left: 50%; bottom: var(--sobre-conmutador); transform: translateX(-50%);
                   z-index: 10; border: 0; border-radius: 999px; padding: .5rem 1.05rem;
-                  font-size: .78rem; color: var(--tinta-2); white-space: nowrap; }
+                  font-size: .875rem; color: var(--tinta-2); white-space: nowrap; }
     .sin-ubicar b { font-weight: 500; color: var(--tinta); }
     .sin-ubicar:hover { color: var(--cursor); }
 
@@ -1964,26 +1964,32 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     .bajar:hover { color: var(--cursor); transform: translateY(2px); }
     .bajar.lejos { opacity: 0; pointer-events: none; }
     @media (max-width: 34rem) {
-      .bajar { right: 1rem; bottom: 1rem; }
-      .mapa-ctrl { right: 1rem; bottom: 4.4rem; }
+      .bajar { right: 1rem; bottom: 1.5rem; }
+      .mapa-ctrl { right: 1rem; bottom: 4.9rem; }
       /* Abajo compiten cuatro cosas en poco espacio: el crédito se recorta
          antes de la pastilla en vez de pasarle por debajo. */
     }
+    @media (max-width: 24rem) {
+      .bajar { right: .35rem; bottom: 2.3rem; width: 48px; }
+      .mapa-ctrl { bottom: 5.7rem; }
+      /* Con la ficha abierta no entran entre ella y el buscador. */
+      .mapa-lienzo.con-ficha .mapa-ctrl { visibility: hidden; }
+    }
     .sin-ubicar, .bajar { min-height: 2.75rem; }
     .sin-ubicar { display: flex; align-items: center; gap: .3em; white-space: nowrap; }
-    .mapa-ctrl button { width: 44px; height: 44px; font-family: var(--texto); font-size: .95rem;
+    .mapa-ctrl button { width: 44px; height: 44px; font-family: var(--texto); font-size: 1.0625rem;
                         color: var(--tinta-2); cursor: pointer; line-height: 1; padding: 0;
                         border-radius: 50%; }
     .mapa-ctrl button:hover { color: var(--cursor); border-color: var(--cursor); }
 
     .credito { position: absolute; left: 1.9rem; bottom: 1.1rem; margin: 0;
-               font-size: .64rem; color: var(--tinta-2); }
+               font-size: .8125rem; color: var(--tinta-2); }
     .credito a { color: inherit; border-bottom-color: var(--linea-viva); }
-    /* En el teléfono el crédito pasa por debajo de todo, en el renglón del
+    /* Si no entra al lado del conmutador, el crédito pasa por debajo de todo, en el renglón del
        borde: es la atribución del mapa y no puede quedar tapada. Va después de
        la regla general a propósito —antes la pisaba y no hacía nada—. */
-    @media (max-width: 34rem) {
-      .credito { left: .5rem; right: .5rem; bottom: .1rem; font-size: .55rem; line-height: 1.2; }
+    @media (max-width: 75rem) {
+      .credito { left: .5rem; right: .5rem; bottom: .1rem; font-size: .8125rem; line-height: 1.2; }
     }
 
     /* La ficha abierta está por encima de todo lo que hay en el mapa: no tenía
@@ -2008,9 +2014,9 @@ const apellidosPortada = Object.entries(cuentaApellidos)
 
     .mapa-ficha .f-cab { display: flex; gap: .7rem; align-items: flex-start; padding: .95rem 1.05rem;
                          border-bottom: .5px solid rgba(24, 30, 27, .1); }
-    .mapa-ficha strong { display: block; font-weight: 500; font-size: 1.1rem; color: var(--marca);
+    .mapa-ficha strong { display: block; font-weight: 500; font-size: 1.125rem; color: var(--marca);
                          letter-spacing: -.01em; line-height: 1.25; }
-    .mapa-ficha em { font-style: normal; font-size: .72rem; color: var(--tinta-2); }
+    .mapa-ficha em { font-style: normal; font-size: .8125rem; color: var(--tinta-2); }
     .mapa-ficha .f-cerrar { margin-left: auto; border: 0; background: none; cursor: pointer;
                             font-size: 1.15rem; line-height: 1; color: var(--tinta-2); }
     .mapa-ficha .f-cerrar { min-width: 2.75rem; min-height: 2.75rem; margin-block: -.6rem; margin-right: -.6rem; }
@@ -2018,7 +2024,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        y en el teléfono quedaba encima de los botones de acercar. */
     .mapa-lienzo.con-ficha .indicacion { visibility: hidden; }
     .mapa-ficha .f-cerrar:hover { color: var(--cursor); }
-    .mapa-ficha .f-nota { margin: .7rem 1.05rem 0; font-size: .76rem; color: var(--tinta-2); }
+    .mapa-ficha .f-nota { margin: .7rem 1.05rem 0; font-size: .875rem; color: var(--tinta-2); }
     .f-memorias { list-style: none; margin: 0; padding: .4rem; }
     .f-memorias a { display: flex; gap: .7rem; align-items: center; padding: .4rem .6rem;
                     border: 0; border-radius: .8rem; }
@@ -2027,9 +2033,9 @@ const apellidosPortada = Object.entries(cuentaApellidos)
                       background: var(--panel-2); }
     .f-memorias .sinfoto { width: 54px; height: 40px; border-radius: .45rem; flex: none;
                            border: 1px dashed var(--linea-viva); }
-    .f-memorias b { display: block; font-weight: 400; font-size: .8rem; line-height: 1.3; }
-    .f-memorias i { font-style: normal; font-size: .7rem; color: var(--tinta-2); }
-    .f-vacio { font-size: .78rem; color: var(--tinta-2); padding: .8rem .6rem; }
+    .f-memorias b { display: block; font-weight: 400; font-size: .875rem; line-height: 1.3; }
+    .f-memorias i { font-style: normal; font-size: .8125rem; color: var(--tinta-2); }
+    .f-vacio { font-size: .875rem; color: var(--tinta-2); padding: .8rem .6rem; }
 
     /* --- la memoria abierta sobre el mapa ---
        El velo desenfoca el mapa y la ficha en lugar de taparlos: se sigue
@@ -2074,12 +2080,12 @@ const apellidosPortada = Object.entries(cuentaApellidos)
 
     .t-cab { display: flex; gap: 1rem; align-items: flex-start;
              padding: 1.1rem 1.3rem .9rem; border-bottom: .5px solid rgba(24, 30, 27, .1); }
-    .t-cab h2 { margin: 0; font-size: 1.1rem; font-weight: 500; line-height: 1.25;
+    .t-cab h2 { margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.25;
                 text-transform: none; letter-spacing: normal; }
-    .t-cab p { margin: .2rem 0 0; font-size: .78rem; color: var(--tinta-2); }
+    .t-cab p { margin: .2rem 0 0; font-size: .875rem; color: var(--tinta-2); }
     .t-cerrar { margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 50%;
                 border: .5px solid rgba(24, 30, 27, .12); background: rgba(255, 255, 255, .6);
-                color: var(--tinta-2); font-size: 1.05rem; line-height: 1; cursor: pointer; }
+                color: var(--tinta-2); font-size: 1.125rem; line-height: 1; cursor: pointer; }
     .t-cerrar:hover { color: var(--cursor); border-color: var(--cursor); }
 
     .t-fotos { display: grid; gap: 2px; padding: 0; margin: 0;
@@ -2139,8 +2145,8 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        querer. */
     .t-fotos:has(.t-marco.cerca) .t-flecha { opacity: 0; pointer-events: none; }
     .t-cuerpo { padding: 1rem 1.3rem 1.2rem; }
-    .t-cuerpo p { margin: 0 0 .7rem; font-size: .86rem; line-height: 1.55; }
-    .t-dato { font-size: .76rem; color: var(--tinta-2); margin: 0 0 .35rem; }
+    .t-cuerpo p { margin: 0 0 .7rem; font-size: .9375rem; line-height: 1.55; }
+    .t-dato { font-size: .875rem; color: var(--tinta-2); margin: 0 0 .35rem; }
     .t-dato b { font-weight: 500; color: var(--tinta); }
     .t-cuenta { white-space: nowrap; }
 
@@ -2225,7 +2231,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
                overflow-x: auto; scrollbar-width: none; }
     .t-anios::-webkit-scrollbar { display: none; }
     .t-anios button { flex: none; border: 0; background: none; cursor: pointer;
-                      font: 400 .76rem var(--texto); color: var(--tinta-2);
+                      font: 400 .875rem var(--texto); color: var(--tinta-2);
                       padding: .3rem .55rem; border-radius: 999px; }
     .t-anios button:hover { color: var(--cursor); }
     .t-anios .actual { background: var(--tinta); color: var(--placa); font-weight: 500; }
@@ -2240,7 +2246,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     @keyframes pasa-izq { from { opacity: 0; transform: translateX(-22px) } to { opacity: 1; transform: none } }
 
     .t-pie { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 1.3rem 1.2rem; }
-    .t-pie a { font-size: .78rem; border: .5px solid rgba(24, 30, 27, .14); border-radius: 999px;
+    .t-pie a { font-size: .875rem; border: .5px solid rgba(24, 30, 27, .14); border-radius: 999px;
                padding: .32rem .8rem; background: rgba(255, 255, 255, .55); }
     .t-pie a:hover { border-color: var(--cursor); color: var(--cursor); }
 
@@ -2266,13 +2272,13 @@ const apellidosPortada = Object.entries(cuentaApellidos)
                grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 2.5rem 0 3rem; }
     .puertas a { background: var(--panel); padding: 1.1rem 1.2rem; border: 0; display: block; }
     .puertas a:hover { background: var(--panel-2); }
-    .puertas b { display: block; font-weight: 500; font-size: 1rem; margin-bottom: .2rem; }
-    .puertas span { font-size: .78rem; color: var(--tinta-2); }
+    .puertas b { display: block; font-weight: 500; font-size: 1.0625rem; margin-bottom: .2rem; }
+    .puertas span { font-size: .875rem; color: var(--tinta-2); }
     .apellidos { display: flex; flex-wrap: wrap; gap: .4rem; }
     .apellidos a { border: 1px solid var(--linea); border-radius: 14px; padding: .22rem .7rem;
-                   font-size: .8rem; }
+                   font-size: .875rem; }
     .apellidos a:hover { border-color: var(--cursor); }
-    .apellidos i { font-style: normal; font-size: .7rem; color: var(--tinta-2); }
+    .apellidos i { font-style: normal; font-size: .8125rem; color: var(--tinta-2); }
 
     @media (max-width: 880px) {
       .mapa-ficha { left: 1rem; right: 1rem; top: auto; bottom: var(--sobre-conmutador); width: auto; max-height: 45%; }
@@ -2280,7 +2286,7 @@ const apellidosPortada = Object.entries(cuentaApellidos)
       .cifras-mapa { left: 1rem; }
       /* En pantalla angosta el centro de abajo lo ocupa el crédito: la pieza
          se achica para no pasarse. */
-      .sin-ubicar { font-size: .74rem; }
+      .sin-ubicar { font-size: .8125rem; }
     }
   </style>
 </Base>

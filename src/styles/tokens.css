@@ -124,7 +124,7 @@ body {
   background-color: var(--fondo);
   color: var(--tinta);
   font-family: var(--texto);
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -166,25 +166,25 @@ header.sitio .marca { display: inline-flex; align-items: center; gap: .6rem; bor
 header.sitio .marca-texto { display: block; line-height: 1.2; }
 header.sitio .marca b { display: block; font-weight: 500; font-size: 1.12rem;
                         letter-spacing: -.01em; color: var(--marca); }
-header.sitio .marca em { display: block; font-style: normal; font-size: .62rem;
+header.sitio .marca em { display: block; font-style: normal; font-size: .8125rem;
                          letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
 header.sitio .marca:hover b { color: var(--cursor); }
 
 .isotipo { display: block; width: 1.9rem; height: auto; flex: none; fill: var(--marca); }
 header.sitio .marca:hover .isotipo { fill: var(--cursor); }
-header.sitio nav { display: flex; gap: 1.25rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; margin-left: auto; }
+header.sitio nav { display: flex; gap: 1.25rem; font-size: .8125rem; text-transform: uppercase; letter-spacing: .1em; margin-left: auto; }
 header.sitio nav a { border: 0; color: var(--tinta-2); }
 header.sitio nav a:hover { color: var(--cursor); }
 
 h1 { font-weight: 500; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.06; margin: 0 0 .6rem;
      letter-spacing: -.028em; color: var(--marca); text-wrap: balance; }
-h2 { font-weight: 500; font-size: 1.05rem; margin: 2.5rem 0 .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); }
-.sobretitulo { font-size: .74rem; text-transform: uppercase; letter-spacing: .22em; color: var(--salvia); margin: 0 0 .75rem; }
-.bajada { color: var(--tinta-2); font-size: .95rem; max-width: 58ch; }
+h2 { font-weight: 500; font-size: 1.125rem; margin: 2.5rem 0 .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); }
+.sobretitulo { font-size: .8125rem; text-transform: uppercase; letter-spacing: .22em; color: var(--salvia); margin: 0 0 .75rem; }
+.bajada { color: var(--tinta-2); font-size: 1.0625rem; max-width: 58ch; }
 
 .cifras { display: flex; gap: 2.5rem; flex-wrap: wrap; margin: 2.25rem 0; }
 .cifras b { display: block; font-size: 2rem; font-weight: 500; line-height: 1; color: var(--tinta); }
-.cifras span { font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-2); }
+.cifras span { font-size: .8125rem; text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-2); }
 
 /* auto-fit y no auto-fill: con tres datos y lugar para cuatro, auto-fill deja
    una columna vacía que, con el fondo de la rejilla, se ve como una celda más
@@ -192,22 +192,22 @@ h2 { font-weight: 500; font-size: 1.05rem; margin: 2.5rem 0 .75rem; text-transfo
    ocupan el ancho. */
 .rejilla { display: grid; gap: 1px; background: var(--linea); border: 1px solid var(--linea); grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 .rejilla > * { background: var(--panel); padding: 1rem 1.1rem; border: 0; }
-.rejilla .meta { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-2); margin-bottom: .4rem; }
+.rejilla .meta { font-size: .8125rem; text-transform: uppercase; letter-spacing: .12em; color: var(--tinta-2); margin-bottom: .4rem; }
 
-.etiqueta { display: inline-block; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em;
+.etiqueta { display: inline-block; font-size: .8125rem; text-transform: uppercase; letter-spacing: .1em;
             color: var(--tinta-2); border: 1px solid var(--linea-viva); padding: .2rem .55rem; border-radius: 10px; }
 .imprecisa { color: var(--tinta-2); }
 
 .avisos { background: var(--panel); border-left: 2px solid var(--anomalia); padding: 1rem 1.2rem;
-          font-size: .82rem; margin: 2rem 0; color: var(--tinta-2); }
+          font-size: .875rem; margin: 2rem 0; color: var(--tinta-2); }
 .avisos strong { color: var(--anomalia); font-weight: 500; }
 .avisos ul { margin: .5rem 0 0; padding-left: 1.1rem; }
 
 .listado { list-style: none; padding: 0; margin: 0; }
 .listado li { padding: .55rem 0; border-bottom: 1px solid var(--linea); display: flex; gap: 1rem; justify-content: space-between; }
-.listado .anio { font-size: .78rem; color: var(--tinta-2); white-space: nowrap; }
+.listado .anio { font-size: .875rem; color: var(--tinta-2); white-space: nowrap; }
 
-footer.sitio { border-top: 1px solid var(--linea); font-size: .74rem; color: var(--tinta-2);
+footer.sitio { border-top: 1px solid var(--linea); font-size: .8125rem; color: var(--tinta-2);
                position: relative; overflow: hidden; }
 footer.sitio .envoltorio { padding-block: 1.5rem; position: relative; }
 footer.sitio p { margin: 0; }
@@ -230,10 +230,11 @@ footer.sitio p { margin: 0; }
   .pie-credito { flex-direction: column; align-items: flex-start; gap: .6rem; }
   /* Los parajes no entran en un celular y salían cortados con puntos
      suspensivos. Un nombre a medias es peor que un nombre ausente: el de la
-     barra es "Memorias", y los parajes están en el pie.
-     Medido otra vez al pasar de tres a dos: "Aristóbulo del Valle · Salto
-     Encantado" pide 256 px y sigue chocando con el menú hasta en 430 px de
-     ancho, así que la regla se queda. */
+     barra es "Memorias", y los parajes están en el pie. */
+}
+/* "Aristóbulo del Valle · Salto Encantado" pide unos 350 px: junto al menú no
+   entra hasta los 640 px de ancho. */
+@media (max-width: 42rem) {
   header.sitio .marca em { display: none; }
 }
 
@@ -278,7 +279,7 @@ footer.sitio p { margin: 0; }
   padding: clamp(.8rem, 2.4vw, 1.75rem);
   margin: 2rem 0;
   font-family: var(--serif);
-  font-size: 1.02rem;
+  font-size: 1.125rem;
   line-height: 1.7;
 }
 .placa img { display: block; max-width: 100%; height: auto; border-radius: .7rem; }
@@ -287,7 +288,7 @@ footer.sitio p { margin: 0; }
 .placa a { border-bottom-color: rgba(24,30,27,.28); }
 .placa a:hover { color: var(--cursor); border-bottom-color: var(--cursor); }
 
-.escala { display: flex; align-items: center; gap: .5rem; font-size: .7rem;
+.escala { display: flex; align-items: center; gap: .5rem; font-size: .8125rem;
           color: var(--tinta-2); text-transform: uppercase; letter-spacing: .08em; }
 .escala .pasos { display: flex; }
 .escala .pasos i { width: 15px; height: 9px; display: block; }
@@ -295,13 +296,13 @@ footer.sitio p { margin: 0; }
 /* Aviso de datos falsos. Una genealogía inventada de un pueblo real, sin avisar,
    sería desinformación sobre familias que existen: el aviso no se puede perder. */
 .cinta-demo { flex: none; background: var(--anomalia); color: #fff; font-family: var(--texto);
-              font-size: .74rem; text-align: center; padding: .4rem .75rem; }
+              font-size: .8125rem; text-align: center; padding: .4rem .75rem; }
 .cinta-demo strong { font-weight: 600; }
 
 /* Material cargado pero sin aprobar, visible sólo en la vista local. Si está
    en pantalla, la pantalla lo dice: es la misma regla que la cinta de demo. */
 .cinta-pendiente { flex: none; background: var(--calor-2); color: #fff; font-family: var(--texto);
-                   font-size: .74rem; text-align: center; padding: .4rem .75rem; }
+                   font-size: .8125rem; text-align: center; padding: .4rem .75rem; }
 .cinta-pendiente strong { font-weight: 600; }
 
 /* ============================================================
@@ -462,7 +463,7 @@ html.sin-carga .cargando { display: none; }
 .cargando.con-video .cargando-puntos { display: none; }
 
 .cargando-saltar { position: absolute; z-index: 2; right: 1.1rem; bottom: 1.1rem;
-                   font: inherit; font-size: .84rem; color: var(--fondo);
+                   font: inherit; font-size: .9375rem; color: var(--fondo);
                    background: rgba(10, 18, 14, .42); border: 1px solid rgba(255,255,255,.3);
                    border-radius: 2rem; padding: .5rem 1.1rem; cursor: pointer;
                    backdrop-filter: blur(3px); }
@@ -521,7 +522,7 @@ html.sin-carga .cargando { display: none; }
   display: inline-flex; align-items: center; gap: .5rem;
   padding: .7rem 1.2rem; border: 0; border-radius: 999px;
   background: var(--tinta); color: var(--placa);
-  font-size: .9rem; line-height: 1;
+  font-size: 1rem; line-height: 1;
   box-shadow: 0 12px 30px -10px rgba(24, 30, 27, .6);
   transition: background .18s ease;
 }
@@ -566,7 +567,7 @@ body:has(main.suelto) > .rastro { display: none; }
               background: var(--panel); box-shadow: 0 14px 34px -14px rgba(24,30,27,.5); }
 .conmutador a { display: inline-flex; align-items: center; gap: .45rem;
                 padding: .55rem 1rem; border: 0; border-radius: 999px;
-                color: var(--tinta-2); font-size: .86rem; line-height: 1;
+                color: var(--tinta-2); font-size: .9375rem; line-height: 1;
                 text-decoration: none; white-space: nowrap;
                 transition: background .18s ease, color .18s ease; }
 .conmutador a svg { width: 1.05rem; height: 1.05rem; flex: none; }
@@ -580,9 +581,9 @@ body:has(main.suelto) > .rastro { display: none; }
    icono y la palabra corta. No se esconde ninguna de las dos posiciones —el
    conmutador deja de serlo si una no se ve—. */
 @media (max-width: 30rem) {
-  .conmutador a { padding: .55rem .8rem; font-size: .8rem; }
+  .conmutador a { padding: .55rem .8rem; font-size: .875rem; }
   .conmutador a[data-vista="tiempo"] b { font-size: 0; }
-  .conmutador a[data-vista="tiempo"] b::after { content: "Tiempo"; font-size: .8rem; }
+  .conmutador a[data-vista="tiempo"] b::after { content: "Tiempo"; font-size: .875rem; }
 }
 
 /* Con una memoria abierta encima del mapa, el conmutador queda debajo del velo
@@ -616,3 +617,23 @@ header.sitio .marca { min-height: 2.75rem; margin-block: -.45rem; }
 .conmutador a, .volver-mapa { min-height: 2.75rem; }
 .listado a { flex: 1; padding-block: .6rem; margin-block: -.55rem; }
 .rejilla > * > div > a { display: inline-block; min-width: 2.75rem; padding-block: .6rem; }
+
+/* Con el dedo, los enlaces sueltos miden lo mismo que un botón: 44px. El texto
+   no cambia; crece la zona que responde. */
+@media (pointer: coarse), (max-width: 40rem) {
+  .entrevista-yt, .apellidos a, footer.sitio .pie-credito a, main p.meta a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
+
+/* En los celulares angostos el menú no entra al lado del nombre con la letra
+   nueva: se junta antes que pasar a un segundo renglón. */
+@media (max-width: 24rem) {
+  header.sitio .envoltorio { gap: .75rem; padding-inline: .75rem; }
+  header.sitio .marca { gap: .4rem; }
+  header.sitio .isotipo { width: 1.5rem; }
+  header.sitio nav { gap: .75rem; letter-spacing: .02em; text-align: center; line-height: 1.15; }
+  /* El crédito del mapa ocupa dos renglones: el conmutador y lo que se apoya
+     encima suben para no taparlo. */
+  :root { --sobre-conmutador: 6.6rem; }
+  .conmutador { bottom: 2.3rem; }
+  .conmutador a { padding-inline: .7rem; gap: .3rem; }
+}

@@ -51,3 +51,7 @@ detrás y al salir se abre. No hay video de intro.
 ## Pendiente del moodboard
 
 Sonido y el pasaje entre páginas («match cut»).
+
+## Tamaños de letra y de toque
+
+Buena parte del público tiene setenta años. En el sitio público el texto común es de 17 px, ningún texto baja de 13 px (`scripts/test-letra.mjs`) y lo que se toca con el dedo mide 44 px. El panel y los linajes quedan afuera.

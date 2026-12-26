@@ -9,6 +9,9 @@ const faltan = lugaresQueFaltan(documentos, pares).map(s => L[s]).filter(Boolean
 const anio = m => m.fecha?.texto || 'dato pendiente';
 const nombreDe = p => L[p.antes.lugares?.[0]]?.nombre || p.antes.titulo;
 const permiso = 'Adjunto las fotos.\nQuién las sacó y en qué año: ';
+/* Los dos dibujos de «foto»: la pila es la vieja, la sola es la de hoy. */
+const FOTO = 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01';
+const FOTOS = 'M7 3h13v12M4 7h13v13H4zM4 17l4-4 3 3 2-2 4 4M8 11h.01';
 ---
 <Base titulo={especial.titulo}
       descripcion="65 años de Aristóbulo del Valle: fotos de antes y de hoy. Compartí las tuyas.">
@@ -24,17 +27,38 @@ const permiso = 'Adjunto las fotos.\nQuién las sacó y en qué año: ';
     {pares.map((p, i) => (
       <section class="par" data-par>
         <h2>{nombreDe(p)}</h2>
-        <button type="button" class="par-foto" aria-label="Cambiar entre antes y hoy">
-          <img class="antes" src={p.antes.archivo} alt={`Antes: ${p.antes.titulo}`} loading="lazy" />
-          <img class="hoy" src={p.hoy.archivo} alt={`Hoy: ${p.hoy.titulo}`} loading="lazy" />
-        </button>
-        <div class="par-botones">
-          <button type="button" data-ver="antes" aria-pressed="true">Antes<small>{anio(p.antes)}</small></button>
-          <button type="button" data-ver="hoy" aria-pressed="false">Hoy<small>{anio(p.hoy)}</small></button>
+        {/* La línea parte la foto: a la izquierda antes, a la derecha hoy. Se
+            arrastra, se toca o se mueve con las flechas del teclado; los dos
+            botones de abajo llevan a cada foto entera. */}
+        <svg class="par-hilo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-6 22C0 14 6 4 16-2" /><path d="M86 108C92 98 98 92 106 86" />
+        </svg>
+        <div class="par-marco">
+          <div class="par-foto">
+            <img class="antes" src={p.antes.archivo} alt={`Antes: ${p.antes.titulo}`} loading="lazy" />
+            <img class="hoy" src={p.hoy.archivo} alt={`Hoy: ${p.hoy.titulo}`} loading="lazy" />
+            <span class="par-linea" aria-hidden="true">
+              <span><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg></span>
+            </span>
+            <input type="range" min="0" max="100" value="50" step="1"
+                   aria-label={`Comparar antes y hoy: ${nombreDe(p)}`} />
+          </div>
+          <div class="par-botones">
+            <button type="button" data-ver="antes" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FOTOS} /></svg>
+              <span>Antes<small>{anio(p.antes)}</small></span>
+            </button>
+            <button type="button" data-ver="hoy" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FOTO} /></svg>
+              <span>Hoy<small>{anio(p.hoy)}</small></span>
+            </button>
+          </div>
         </div>
         <p class="par-mas">
-          <a href={`/memorias/${p.antes.slug}/`}>Ver la foto de antes</a>
-          <a href={`/memorias/${p.hoy.slug}/`}>Ver la de hoy</a>
+          <a href={`/memorias/${p.antes.slug}/`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FOTO} /></svg>Ver la foto de antes</a>
+          <a href={`/memorias/${p.hoy.slug}/`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={FOTO} /></svg>Ver la de hoy</a>
         </p>
       </section>
     ))}
@@ -55,39 +79,87 @@ const permiso = 'Adjunto las fotos.\nQuién las sacó y en qué año: ';
 <script>
   for (const par of document.querySelectorAll('[data-par]')) {
     const botones = [...par.querySelectorAll('[data-ver]')];
-    const ver = cual => {
-      par.classList.toggle('en-hoy', cual === 'hoy');
-      for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.ver === cual));
+    const caja = par.querySelector('.par-foto');
+    const rango = caja.querySelector('input');
+    /* `v` es cuánto se ve de la foto de antes, de 0 a 100. */
+    const poner = v => {
+      rango.value = v;
+      caja.style.setProperty('--corte', `${v}%`);
+      rango.setAttribute('aria-valuetext', `${v}% de la foto de antes`);
+      for (const b of botones) b.setAttribute('aria-pressed', String((b.dataset.ver === 'antes') === (v >= 50)));
     };
-    for (const b of botones) b.addEventListener('click', () => ver(b.dataset.ver));
-    par.querySelector('.par-foto').addEventListener('click',
-      () => ver(par.classList.contains('en-hoy') ? 'antes' : 'hoy'));
+    rango.addEventListener('input', () => poner(Number(rango.value)));
+    for (const b of botones) b.addEventListener('click', () => poner(b.dataset.ver === 'antes' ? 100 : 0));
+    /* El marco toma la proporción de la foto vieja: así se ve entera y sin
+       franjas. La de hoy, si es distinta, entra entera en el mismo marco. */
+    const vieja = caja.querySelector('.antes');
+    const medir = () => vieja.naturalWidth &&
+      caja.style.setProperty('--proporcion', `${vieja.naturalWidth} / ${vieja.naturalHeight}`);
+    vieja.addEventListener('load', medir);
+    medir();
   }
 </script>
 
 <style>
-  .esp { max-width: 40rem; margin: 0 auto; padding-bottom: 3rem; }
+  .esp { max-width: 52rem; margin: 0 auto; padding-bottom: 3rem; }
   h1 { color: var(--sol-3); margin-bottom: .3rem; }
   h2 { font-size: 1.25rem; color: var(--marca); text-transform: none; letter-spacing: normal; }
   .esp-bajada { font-size: 1.125rem; margin-top: 0; }
   .par, .faltan { margin-top: 2.5rem; }
+  .par { position: relative; isolation: isolate; }
+  /* Los hilos con su punto, a los costados de la tarjeta. */
+  .par-hilo { position: absolute; z-index: -1; inset: 0 -4rem; width: calc(100% + 8rem); height: 100%;
+              overflow: visible; fill: none; stroke: rgba(87,101,74,.35); }
+  .par-hilo path { vector-effect: non-scaling-stroke; }
+  .par-marco { padding: .4rem; border-radius: 1.5rem; background: var(--panel);
+               border: 1px solid var(--linea); box-shadow: 0 22px 46px -30px rgba(34,42,29,.45); }
   /* Las dos fotos ocupan la misma celda y se ven enteras: recortar una
      correría el encuadre, que es lo que hace comparable el par. */
-  .par-foto { display: grid; width: 100%; padding: 0; border: 1px solid var(--linea);
-              border-radius: .6rem; background: var(--panel-2); cursor: pointer; overflow: hidden; }
-  .par-foto img { grid-area: 1 / 1; width: 100%; height: 100%; aspect-ratio: 4 / 3;
-                  object-fit: contain; transition: opacity .4s; }
-  .par-foto .hoy, .en-hoy .par-foto .antes { opacity: 0; }
-  .en-hoy .par-foto .hoy { opacity: 1; }
-  .par-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .7rem; }
-  .par-botones button { min-height: 3.5rem; font: inherit; font-size: 1.125rem; cursor: pointer;
-                        display: grid; place-content: center; border-radius: .6rem;
-                        border: 1px solid var(--linea-viva); background: var(--panel); color: var(--tinta); }
+  .par-foto { --corte: 50%; --proporcion: 4 / 3; position: relative; display: grid;
+              grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: var(--proporcion);
+              max-height: 75svh; width: 100%; border-radius: 1.15rem; overflow: hidden;
+              background: var(--panel-2); }
+  .par-foto img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain;
+                  background: var(--panel-2); }
+  .par-foto .hoy { clip-path: inset(0 0 0 var(--corte)); }
+  .par-linea { position: absolute; top: 0; bottom: 0; left: var(--corte); width: 3px; margin-left: -1.5px;
+               background: var(--panel); pointer-events: none; }
+  .par-linea > span { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 3.5rem;
+                      height: 3.5rem; border-radius: 50%; display: grid; place-items: center;
+                      background: var(--panel); color: var(--marca);
+                      box-shadow: 0 6px 18px -6px rgba(24,30,27,.6); }
+  .par-linea svg { width: 1.7rem; height: 1.7rem; }
+  svg path { stroke-linecap: round; stroke-linejoin: round; }
+  .par-linea svg, .par-botones svg, .par-mas svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  /* El control de verdad, invisible y encima de toda la foto. `pan-y` deja
+     desplazar la página con el dedo sobre la imagen. */
+  .par-foto input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0;
+                    cursor: ew-resize; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
+  .par-foto input::-webkit-slider-thumb { -webkit-appearance: none; width: 3.5rem; height: 100vh; }
+  .par-foto input::-moz-range-thumb { width: 3.5rem; height: 100%; }
+  .par-foto:has(input:focus-visible) .par-linea > span { outline: 3px solid var(--cursor); outline-offset: 3px; }
+  .par-botones { display: grid; grid-template-columns: 1fr 1fr; max-width: 40rem; margin: .9rem auto .5rem;
+                 border: 1px solid var(--linea-viva); border-radius: 999px; }
+  .par-botones button { min-height: 4rem; font: inherit; font-size: 1.25rem; cursor: pointer;
+                        display: flex; align-items: center; justify-content: center; gap: 1rem;
+                        border: 0; border-radius: 999px; background: transparent; color: var(--tinta); }
+  .par-botones span { display: grid; line-height: 1.25; }
   .par-botones small { font-size: .875rem; }
-  .par-botones button[aria-pressed="true"] { background: var(--marca); border-color: var(--marca); color: #fff; }
+  .par-botones svg { width: 2rem; height: 2rem; }
+  .par-botones button[aria-pressed="true"] { background: var(--marca); color: #fff; }
   button:focus-visible { outline: 3px solid var(--cursor); outline-offset: 3px; }
-  .par-mas { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-  .par-mas a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .par-mas { display: flex; flex-wrap: wrap; justify-content: center; margin: .8rem 0 0; }
+  .par-mas a { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: 0 1.5rem;
+               border-bottom: 0; text-decoration: none; }
+  .par-mas a + a { border-left: 1px solid var(--linea); }
+  .par-mas svg { width: 1.6rem; height: 1.6rem; }
   .faltan :global(.aportar) { margin-top: 1rem; }
-  @media (prefers-reduced-motion: reduce) { .par-foto img { transition: none; } }
+  @media (max-width: 40rem) {
+    .par-hilo { display: none; }
+    .par-linea > span { width: 3rem; height: 3rem; }
+    .par-botones button { min-height: 3.5rem; gap: .6rem; font-size: 1.125rem; }
+    .par-botones svg { width: 1.6rem; height: 1.6rem; }
+    .par-mas a { padding: 0 .9rem; }
+    .par-mas a + a { border-left: 0; }
+  }
 </style>

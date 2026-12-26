@@ -814,7 +814,7 @@ function acciones(li, m, err) {
     if (!puede || faltaPermiso) { accionEliminar(li, m, err, fila); return; }
 
     const ok = document.createElement('button');
-    ok.className = 'enlace';
+    ok.className = 'principal';
     ok.textContent = 'Publicar';
     ok.addEventListener('click', async () => {
       ok.disabled = true; ok.textContent = 'Publicando…';

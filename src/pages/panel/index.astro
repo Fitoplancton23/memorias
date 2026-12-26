@@ -931,6 +931,20 @@ import { tituloSitio } from '../../lib/sitio.js';
     .al-fichero { margin: .9rem 0 0; text-align: center; }
     .al-fichero .enlace { min-height: 2.75rem; }
     #lista .acciones button { white-space: nowrap; }
+    /* Tres pesos distintos: Publicar es lo que se vino a hacer, lo demás son
+       botones de contorno, y Eliminar queda como texto y apartado, para que no
+       se toque queriendo tocar el de al lado. */
+    #lista .botones > .principal,
+    #lista .botones > .enlace:not(.peligro),
+    #lista .falta-permiso > .enlace {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 2.75rem; padding: .45rem 1.1rem; font-size: .95rem;
+      border-radius: 2rem; text-decoration: none; }
+    #lista .botones > .enlace:not(.peligro),
+    #lista .falta-permiso > .enlace { border: 1px solid var(--linea-viva); color: var(--tinta); }
+    #lista .botones > .enlace:not(.peligro):hover,
+    #lista .falta-permiso > .enlace:hover { border-color: var(--marca); }
+    #lista .botones > .peligro { min-height: 2.75rem; margin-left: 1.2rem; }
     .titulo-lista { margin: 1.8rem 0 .7rem; text-transform: none; letter-spacing: 0;
                     color: var(--tinta); }
     #lista > li > .crece { flex-basis: calc(100% - 5.2rem); }
@@ -1205,7 +1219,8 @@ import { tituloSitio } from '../../lib/sitio.js';
     @media (max-width: 40rem), (pointer: coarse) {
       .volver-panel, .filtro, .ficha-tab, .lista .enlace, .fichas .enlace, .fotos .mandos button,
       .ficha-alias .chip button { min-height: 2.75rem; min-width: 2.75rem; }
-      .botones { column-gap: 1.2rem; }
+      #lista .botones { column-gap: .6rem; align-self: stretch; }
+      #lista .botones > .peligro { margin-left: auto; }
     }
 
     @media (max-width: 30rem) {

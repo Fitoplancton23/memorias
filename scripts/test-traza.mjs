@@ -1,4 +1,4 @@
-import { leerTraza, largoEnMetros, medioDelRecorrido, puntoDeReferencia, esRecorrido }
+import { leerTraza, largoEnMetros, medioDelRecorrido, puntoDeReferencia, esRecorrido, seDibuja }
   from '../src/lib/traza.js';
 
 let mal = 0;
@@ -122,5 +122,11 @@ ok('la picada lo es', esRecorrido({ traza: PROPAGANDA }));
 ok('la escuela no', !esRecorrido({ lat: -27.1, lng: -54.9 }));
 ok('ni un lugar con un punto suelto en la traza', !esRecorrido({ traza: '-27.1,-54.9' }));
 
+/* ---------- qué se pinta ---------- */
+ok('la picada se dibuja', seDibuja({ traza: PROPAGANDA }));
+ok('una avenida no', !seDibuja({ tipo: ' Avenida ', traza: PROPAGANDA }));
+ok('y sigue siendo un recorrido', esRecorrido({ tipo: 'Avenida', traza: PROPAGANDA }));
+ok('un punto no se dibuja', !seDibuja({ lat: -27.1, lng: -54.9 }));
+
 if (mal) { console.error(`\n${mal} caso(s) de traza fallaron`); process.exit(1); }
-console.log('33 casos de lugares con recorrido: todos pasan');
+console.log('37 casos de lugares con recorrido: todos pasan');

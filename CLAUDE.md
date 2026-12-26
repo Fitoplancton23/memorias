@@ -74,6 +74,11 @@ un codo arbitrario—. Se dibuja como una franja y no como una línea: una líne
 se lee como una calle con su borde exacto, y una picada no lo tiene. Cubierto
 por tests.
 
+Una **avenida** es la excepción: el mapa base ya la dibuja, con sus dos manos,
+y una línea encima la corre de la calle y marca un solo lado del boulevard. Su
+traza fija el tramo —dónde va el marcador y dónde se puede tocar— y no se
+pinta. Cubierto por tests.
+
 **Una memoria puede tener su propia ubicación, más precisa que la del lugar y
 distinta de ella.** El patio y el salón de actos son dos puntos dentro de la
 misma escuela, y no son dos lugares. Esa coordenada se guarda con toda la

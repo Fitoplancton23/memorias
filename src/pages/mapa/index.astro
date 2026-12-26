@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { lugares, documentos, personas as personasTodas } from '../../lib/datos.js';
 import { aNormalizado } from '../../lib/proyeccion.js';
-import { puntoDeReferencia } from '../../lib/traza.js';
+import { puntoDeReferencia, seDibuja } from '../../lib/traza.js';
 import mapas from '../../../public/mapa/mapa.json';
 import Buscador from '../../components/Buscador.astro';
 import Ondas from '../../components/Ondas.astro';
@@ -56,6 +56,7 @@ const puntos = lugares
     const anios = docs.map(d => d.fecha?.ref).filter(Boolean);
     return {
       slug: l.slug, nombre: l.nombre, notas: l.notas || '',
+      oculta: !seDibuja(l),
       /* El recorrido, ya proyectado al dibujo. Se calcula en el build: es una
          cuenta por lugar que no cambia nunca. Vacío para los lugares que sí
          son un punto, que son casi todos. */
@@ -216,8 +217,8 @@ const apellidosPortada = Object.entries(cuentaApellidos)
                línea de dos píxeles no acierta nadie, menos con el dedo. */
             return (
               <>
-                <path class="traza-faja" data-slug={p.slug} d={d} />
-                <path class="traza" data-slug={p.slug} d={d} />
+                <path class:list={['traza-faja', { oculta: p.oculta }]} data-slug={p.slug} d={d} />
+                <path class:list={['traza', { oculta: p.oculta }]} data-slug={p.slug} d={d} />
               </>
             );
           })}
@@ -1784,6 +1785,11 @@ const apellidosPortada = Object.entries(cuentaApellidos)
     /* Al abrir la ficha de la picada, su recorrido es lo que hay que mirar. */
     .traza.abierta { opacity: 1; stroke-width: 3.5; }
     .traza-faja.abierta { opacity: .3; stroke-width: 22; }
+
+    /* Una avenida: la franja sigue ahí para el dedo, más ancha para que tome
+       las dos manos, y no se ve nunca, tampoco abierta ni hallada. */
+    .traza.oculta, .traza-faja.oculta { opacity: 0 !important; }
+    .traza-faja.oculta { stroke-width: 28 !important; }
 
     .marca-mapa.apagado { opacity: .22 !important; filter: grayscale(1);
                           pointer-events: none; }

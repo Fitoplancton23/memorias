@@ -116,3 +116,10 @@ export function puntoDeReferencia(lugar) {
 }
 
 export const esRecorrido = lugar => leerTraza(lugar && lugar.traza).length >= 2;
+
+/* Una avenida ya está dibujada en el mapa base, con sus dos manos: una línea
+   encima la corre de lugar y marca un solo lado del boulevard. Su traza dice
+   hasta dónde llega —para ubicar el marcador y para poder tocarla— pero no se
+   pinta. La picada, que el mapa base no tiene, sí. */
+export const seDibuja = lugar =>
+  esRecorrido(lugar) && String(lugar.tipo || '').trim().toLowerCase() !== 'avenida';

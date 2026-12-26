@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Destello from '../components/Destello.astro';
 import { documentos } from '../lib/datos.js';
 import { parajes } from '../lib/sitio.js';
 import { especial } from '../lib/especial.js';
@@ -30,14 +29,6 @@ const conFoto = documentos.filter(d => d.archivo && d.fecha?.ref)
 const muestras = [...new Set([conFoto[0], conFoto[Math.floor(conFoto.length / 2)],
                               conFoto[conFoto.length - 1]].filter(Boolean))];
 
-/* Las lomas del Cuña Pirú delante del sol: anchas y bajas, sin picos, que se
-   van por los costados más allá del disco. Van de atrás hacia adelante y cada
-   una tapa a la anterior, como se ven desde el mirador. */
-const LOMAS = [
-  'M-160 254C-90 254 -30 222 50 222S180 264 262 262S380 228 440 228S530 248 560 250',
-  'M-160 284C-90 284 -30 292 50 286S190 248 280 250S440 292 560 284',
-  'M-160 306C-80 302 10 274 104 276S250 320 346 316S480 288 560 292',
-];
 ---
 <Base titulo={null}
       descripcion={`Archivo de memorias de ${parajes}. Recorrelo por el mapa o por la línea de tiempo.`}>
@@ -46,26 +37,37 @@ const LOMAS = [
         del archivo y estaba de más: alguien de setenta y cinco años llega a
         esta pantalla a elegir por dónde entrar. */}
     <header class="inicio-cab">
-      <div class="sol-escena" aria-hidden="true">
-        {/* Las calles del pueblo asoman por detrás del sol. */}
-        <span class="trama" data-capa="27.5"><i></i></span>
-        <span class="sol" data-capa="17.5"></span>
-        <svg class="lomas" data-capa="17.5" viewBox="-160 0 720 400" focusable="false">
-          {[1, 2].map(n => (
-            <mask id={`tras-${n}`} maskUnits="userSpaceOnUse" x="-160" y="0" width="720" height="400">
-              <rect x="-160" width="720" height="400" fill="#fff" />
-              {LOMAS.slice(n).map(d => <path d={`${d}V600H-160Z`} fill="#000" />)}
-            </mask>
-          ))}
-          {LOMAS.map((d, i) => (
-            <g mask={i < 2 ? `url(#tras-${i + 1})` : undefined}><path class="filo" d={d} /></g>
-          ))}
+      {/* El paisaje: mesetas, selva y salto a lápiz, con el sol detrás. Va en
+          capas, y cada una se corre distinto con el puntero: las de adelante
+          más que las de atrás, que es lo que da la perspectiva. El sol, las
+          líneas y los puntos son vectores; el dibujo, tres imágenes. */}
+      <div class="paisaje" aria-hidden="true">
+        <span class="sol" data-capa="8"></span>
+        <svg class="trazos curvas-nivel" data-capa="12" viewBox="0 220 1672 610">
+          <path d="M20 386C110 394 190 396 270 378S430 290 512 290S585 312 610 332" />
+          <path d="M30 428C120 418 210 432 300 402S430 314 505 316S572 334 592 346" />
+          <path d="M36 470C80 428 130 424 220 424S340 404 400 370S520 340 580 372" />
+          <path d="M270 446C340 430 390 362 470 356S540 376 572 392" />
+          <path d="M350 448C390 408 430 383 480 383S540 400 565 420" />
+        </svg>
+        <img class="capa" data-capa="16" src="/paisaje/lejos.webp" alt="" />
+        <svg class="trazos" data-capa="20" viewBox="0 220 1672 610">
+          <path d="M590 516C700 508 860 486 1000 449S1320 364 1476 326" />
+        </svg>
+        <img class="capa" data-capa="28" src="/paisaje/medio.webp" alt="" />
+        <svg class="trazos" data-capa="34" viewBox="0 220 1672 610">
+          <path d="M1010 592C1090 568 1150 535 1240 478S1390 350 1476 326C1540 305 1600 292 1672 285" />
+          <circle cx="1476" cy="326" r="9" />
+          <circle cx="146" cy="449" r="8" />
+        </svg>
+        <img class="capa" data-capa="46" src="/paisaje/frente.webp" alt="" />
+        <svg class="trazos trazo-frente" data-capa="40" viewBox="0 220 1672 610">
+          <path d="M-20 608C60 596 110 596 180 607C340 634 480 720 640 750S850 790 980 788S1200 770 1320 735S1550 640 1692 602" />
         </svg>
       </div>
       {/* El nombre ya está en la barra: repetirlo acá abajo era leer dos veces
           lo mismo. El título queda para los lectores de pantalla. */}
       <h1 class="solo-lector">Memorias de nuestro pueblo</h1>
-      <Destello clase="inicio-destello" />
       <p class="inicio-pregunta">¡Hola! ¿Cómo te gustaría recorrer las memorias?</p>
     </header>
 
@@ -75,8 +77,12 @@ const LOMAS = [
         navegador porque el sitio es estático: así se va solo, sin publicar. */}
     <a class="especial" id="especial" href="/65-anios/" hidden
        data-desde={especial.desde} data-hasta={especial.hasta}>
-      <span><b>{especial.titulo}</b> {especial.bajada}</span>
-      <span aria-hidden="true">→</span>
+      <span class="especial-texto">
+        <b>{especial.titulo}</b>
+        <span>{especial.bajada}</span>
+        <small>¿Tenés fotos de antes y de ahora? Sumalas.</small>
+      </span>
+      <span class="especial-ir" aria-hidden="true">→</span>
     </a>
 
     <div class="puertas">
@@ -163,7 +169,7 @@ const LOMAS = [
   }
 
   /* Profundidad: las capas del sol se corren unos pocos píxeles siguiendo el
-     puntero —cada una lo suyo, de 17,5 a 27,5—. Sólo con mouse y si no se pidió
+     puntero —cada una lo suyo, de 8 a 46, del sol a los árboles de adelante—. Sólo con mouse y si no se pidió
      quietud; en un teléfono no hay puntero y no pasa nada. */
   if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
     const capas = [...document.querySelectorAll('[data-capa]')];
@@ -208,62 +214,72 @@ const LOMAS = [
             min-height: calc(100svh - var(--alto-barra, 3.7rem));
             position: relative; }
   .inicio-cab { text-align: center; display: grid; justify-items: center; position: relative;
-                isolation: isolate;
-                --sol: clamp(9rem, 30vh, 17rem); padding-top: var(--sol); }
+                isolation: isolate; grid-template-columns: minmax(0, 1fr); }
 
-  /* El sol asoma arriba, entero, y la pregunta va debajo: sobre el vino las
-     letras oscuras no se leen. */
-  .sol-escena { position: absolute; z-index: -1; pointer-events: none;
-                width: var(--sol); aspect-ratio: 1;
-                left: calc(50% - var(--sol) / 2); top: 0; }
-  .sol-escena > * { position: absolute; transition: translate .5s ease-out; }
-  .sol { border-radius: 50%; }
-  .sol { inset: 0; opacity: .92;
-         background: var(--grano),
-           radial-gradient(circle at 26% 74%, rgba(255,214,150,.55) 0%, var(--sol-1) 30%,
-                           var(--sol-2) 62%, var(--sol-3) 90%);
-         -webkit-mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
-                 mask-image: radial-gradient(circle closest-side, #000 72%, transparent 100%);
-         animation: sol-crece 1.4s var(--ease) backwards; }
-  /* Las lomas viajan con el sol pero lo sobrepasan, y se apagan en las
-     puntas. Van en el verde del isotipo, que se lee sobre el sol y sobre el
-     papel. */
-  .sol-escena > .lomas { left: -40%; top: 0; width: 180%; height: 100%; fill: none;
-                         stroke: var(--marca); stroke-width: 2; stroke-linecap: round;
-                         -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-                                 mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-                         animation: sol-crece 1.4s var(--ease) backwards; }
-  .lomas .filo { vector-effect: non-scaling-stroke; }
-  .lomas > g:nth-of-type(1) { opacity: .65; }
-  .lomas > g:nth-of-type(2) { opacity: .8; }
+  /* El paisaje manda arriba, más ancho que la columna. El ancho sale también
+     del alto de la pantalla, para que las puertas sigan entrando. */
+  .paisaje { --ancho: min(96vw, 72rem, 104vh); position: relative; width: var(--ancho);
+             margin-inline: calc(50% - var(--ancho) / 2); aspect-ratio: 1672 / 610;
+             pointer-events: none; }
+  .paisaje > * { position: absolute; transition: translate .5s ease-out; }
+  .paisaje > .capa { left: 0; top: 26.23%; width: 100%; height: 73.77%;
+                     animation: aparece 1.2s var(--ease) backwards; }
+  .paisaje > .trazos { inset: 0; width: 100%; height: 100%; overflow: visible; fill: none;
+                       stroke: rgba(78,76,64,.6); stroke-width: 1;
+                       animation: aparece 1.8s var(--ease) backwards; }
+  .trazos :is(path, circle) { vector-effect: non-scaling-stroke; }
+  .trazos circle { fill: #8a8a62; stroke: none; }
+  .paisaje > .curvas-nivel { stroke: rgba(78,76,64,.24); }
+  /* El sol del ejemplo: borde neto, del durazno al rojo, y granulado. */
+  .sol { left: 33.6%; top: 5.74%; width: 26.08%; aspect-ratio: 1; border-radius: 50%;
+         clip-path: inset(0 0 39% 0);
+         background: var(--grano), var(--grano),
+                     linear-gradient(215deg, #e2502d 8%, #ee7c3c 32%, #f5a55c 54%, #f9d9ae 82%);
+         animation: sale 1.6s var(--ease) backwards; }
+  @keyframes aparece { from { opacity: 0; } }
+  @keyframes sale { from { opacity: 0; transform: translateY(18%); } }
 
-  /* La trama urbana: las calles reales del casco, sin nombres ni rumbos, más
-     anchas que el sol y apagándose hacia los bordes para no llegar al texto. */
-  .sol-escena > .trama { inset: -14% -105%;
-                         -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-                                 mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-                         animation: sol-crece 1.8s var(--ease) backwards; }
-  .trama i { position: absolute; inset: 0; background: var(--sol-3); opacity: .42;
-             -webkit-mask: url('/mapa/sol-calles.svg') center / cover no-repeat;
-                     mask: url('/mapa/sol-calles.svg') center / cover no-repeat; }
-  @keyframes sol-crece { from { opacity: 0; scale: .85; } }
+  /* En la portada el papel es liso y sin soles de esquina: el dibujo se
+     funde en él, y el único sol es el del paisaje. */
+  :global(body:has(.inicio) .papel) { background: var(--fondo); }
+  :global(body:has(.inicio) :is(.papel-sol, .papel-orbita)) { display: none; }
 
   .solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
                  clip-path: inset(50%); white-space: nowrap; }
-  .inicio-cab :global(.inicio-destello) { width: min(20rem, 70%); margin: 1.1rem 0 .7rem; }
   .inicio-pregunta { margin: 0; font-size: clamp(1.25rem, 3.4vw, 1.75rem);
                      color: var(--tinta); line-height: 1.5; text-wrap: balance; }
 
-  .especial { display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-              min-height: 3.25rem; padding: .7rem 1.2rem; border-radius: 999px;
-              background: var(--sol-3); color: var(--crema); text-decoration: none;
-              font-size: 1.0625rem; }
-  .especial b { display: block; font-weight: 600; }
-  .especial:hover { color: #fff; }
+  /* El especial: la misma forma que las puertas. Que no sea un color plano:
+     el degradado del sol, su grano y, hacia la derecha, las mismas calles que
+     asoman detrás del sol de arriba. */
+  .especial { display: flex; align-items: center; gap: 1.4rem; min-height: 3.25rem;
+              padding: .8rem .9rem .8rem 1.5rem; border-radius: 1.5rem; color: var(--crema);
+              text-decoration: none; overflow: hidden; position: relative; isolation: isolate;
+              background: var(--grano),
+                          radial-gradient(circle at 0% 130%, rgba(245,135,31,.4), transparent 48%),
+                          radial-gradient(circle at 88% -40%, rgba(226,45,28,.75), transparent 55%),
+                          var(--sol-3);
+              box-shadow: 0 22px 46px -30px rgba(116,23,45,.7);
+              transition: translate .45s var(--ease-llega), box-shadow .45s var(--ease); }
+  .especial::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 35%;
+                      background: var(--crema); opacity: .2;
+                      -webkit-mask: url('/mapa/sol-calles.svg') center / cover no-repeat,
+                                    linear-gradient(90deg, transparent, #000 45%);
+                      -webkit-mask-composite: source-in;
+                              mask: url('/mapa/sol-calles.svg') center / cover no-repeat,
+                                    linear-gradient(90deg, transparent, #000 45%);
+                              mask-composite: intersect; }
+  .especial:hover { color: #fff; translate: 0 -3px; }
   .especial:focus-visible { outline: 3px solid var(--cursor); outline-offset: 3px; }
   .especial[hidden] { display: none; }
+  .especial-texto { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
+  .especial-texto b { font-size: 1.375rem; font-weight: 600; }
+  .especial-texto > span { font-size: 1.0625rem; }
+  .especial-texto small { font-size: .875rem; margin-top: .2rem; }
+  .especial-ir { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid;
+                 place-items: center; background: var(--crema); color: var(--sol-3); font-size: 1.15rem; }
   /* La primera pantalla sigue terminando donde termina la pantalla. */
-  .inicio:has(.especial:not([hidden])) .inicio-cab { --sol: clamp(6rem, 18vh, 11rem); }
+  .inicio:has(.especial:not([hidden])) .paisaje { --ancho: min(96vw, 66rem, 90vh); }
 
   .puertas { display: grid; gap: 1.2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* `1fr` las dos y el mismo alto de vista: ninguna puede quedar más grande
@@ -340,15 +356,21 @@ const LOMAS = [
 
   @media (max-width: 40rem) {
     .puertas { grid-template-columns: minmax(0, 1fr); }
-    .inicio-cab { --sol: 9rem; }
+    /* En el teléfono el dibujo desborda por los costados: entero sería una
+       raya. */
+    .inicio-cab { width: 100vw; margin-inline: calc(50% - 50vw); overflow-x: clip; }
+    .paisaje, .inicio:has(.especial:not([hidden])) .paisaje { --ancho: 125vw; }
+    .inicio-pregunta { padding-inline: 1rem; }
     .inicio { min-height: 0; padding-top: 1rem; padding-bottom: 5.5rem; }
     /* Las dos puertas se tienen que ver al llegar, también en el teléfono. */
     .puerta-vista { height: 6.5rem; }
     .puerta-texto { padding: .45rem .5rem .1rem; }
-    .inicio-cab :global(.inicio-destello) { margin: .6rem 0 .4rem; }
     .puertas { gap: .8rem; }
-    /* Con el cartel puesto, el sol cede su lugar: las puertas van primero. */
-    .inicio:has(.especial:not([hidden])) .inicio-cab { --sol: 4.5rem; }
+    .especial { gap: .8rem; padding: .7rem .6rem .7rem 1.1rem; border-radius: 1.2rem; }
+    .especial-texto b { font-size: 1.0625rem; }
+    .especial-texto > span { font-size: 1rem; }
+    .especial-texto small { display: none; }
+    .especial-ir { width: 2rem; height: 2rem; font-size: 1rem; }
     .inicio:has(.especial:not([hidden])) .puerta-vista { height: 5rem; }
   }
 
@@ -364,7 +386,8 @@ const LOMAS = [
   @media (prefers-reduced-motion: reduce) {
     .inicio-cab, .puerta, .inicio-empuje { animation: none; }
     .puerta, .puerta:hover, .puerta-mapa img, .puerta-fotos img { transition: none; translate: none; }
-    .sol, .sol-escena > .lomas, .sol-escena > .trama { animation: none; }
+    .sol, .paisaje > .capa, .paisaje > .trazos { animation: none; }
     .inicio-baja svg { animation: none; }
+    .especial, .especial:hover { transition: none; translate: none; }
   }
 </style>

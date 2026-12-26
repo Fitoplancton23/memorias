@@ -45,7 +45,9 @@ const { intensidad = 'normal' } = Astro.props;
   .o1 { width: 58vw; aspect-ratio: 1; top: -30vw; right: -6vw; }
   .o2 { width: 44vw; aspect-ratio: 1; bottom: -27vw; left: -8vw; border-color: rgba(87,101,74,.18); }
 
-  .papel-grano { position: absolute; inset: 0; background-image: var(--grano); }
+  /* Dos granos: el fino de siempre y uno más abierto, que es la fibra. */
+  .papel-grano { position: absolute; inset: 0; background-image: var(--grano), var(--grano);
+                 background-size: 120px, 340px; }
 
   .papel-tenue .papel-sol { opacity: .45; }
   .papel-tenue .papel-orbita { display: none; }

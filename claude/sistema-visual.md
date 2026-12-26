@@ -21,11 +21,12 @@ claro, y nunca detrás de un nombre de persona.
 
 ## Formas
 
-- **El sol** con su aro y su órbita: cabecera de la línea de tiempo. En la
-  portada, en lugar del aro y la órbita, asoman por detrás las calles reales
-  del casco, y delante lleva las lomas del Cuña Pirú: líneas anchas y suaves,
-  sin picos, en el verde del isotipo, que sobrepasan el disco. Sin brújula, rumbos ni coordenadas: la referencia al
-  mapa es abstracta.
+- **El sol** con su aro y su órbita: cabecera de la línea de tiempo.
+- **El paisaje** de la portada: mesetas, selva y salto dibujados a lápiz, con
+  el sol de borde neto detrás y líneas finas con dos puntos. Es una evocación
+  ilustrada, no una vista documentada de ningún lugar. Las tres capas del
+  dibujo están en `public/paisaje/`; el sol y los trazos son vectores. Cada
+  capa sigue al puntero entre 8 y 46 px: más cuanto más adelante está.
 - **El destello** entre dos líneas (`Destello.astro`): separador. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.
@@ -38,7 +39,6 @@ El moodboard trae partículas. No se usan: `CLAUDE.md` las prohíbe.
 - El nombre «Memorias» se enfoca (20 px → 0) y cierra el tracking. Sólo él: el
   desenfoque nunca toca un nombre de persona ni una fotografía.
 - En la línea de tiempo el sol se abre y revela cada foto, una sola vez.
-- En la portada el sol sigue al puntero entre 17,5 y 27,5 px.
 - Con `prefers-reduced-motion` no hay movimiento y nada queda oculto.
 
 ## El mapa

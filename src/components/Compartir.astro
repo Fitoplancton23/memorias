@@ -1,5 +1,5 @@
 ---
-/* Compartir una memoria: el enlace, o una historia de Instagram.
+/* Compartir una memoria: el enlace, o una historia de Instagram o de Facebook.
    -------------------------------------------------------------------------
    El archivo se difunde por WhatsApp y por el grupo de Facebook, no por
    buscadores: la forma en que una memoria llega a alguien es que otro
@@ -9,11 +9,11 @@
    —que del otro lado se abre en la memoria entera— o armar una pieza para
    una historia, que es una imagen y se comparte como imagen.
 
-   Lo que NO se promete: que la historia se publique sola. Una web no puede
-   publicar en Instagram sin que la persona lo haga; cualquier botón que
-   diga lo contrario miente. Acá se arma la imagen, se ofrece compartirla
-   con lo que el teléfono tenga —de donde Instagram aparece como una opción
-   más— y si eso no está, se baja el archivo y se explica el paso que queda. */
+   Lo que NO se promete: que la historia se publique sola ni que el botón
+   entre derecho a la historia. Ni Instagram ni Facebook dejan que una web
+   haga eso: sólo las aplicaciones instaladas. Acá el botón de cada red arma
+   la imagen, deja el enlace copiado, abre el menú del teléfono y dice qué
+   tocar ahí; donde no hay menú, se baja el archivo y se explica el paso. */
 const { memoria, url } = Astro.props;
 const datos = {
   titulo: memoria.titulo || 'Memoria',
@@ -38,21 +38,25 @@ const datos = {
         <b>Compartir el enlace</b>
         <i>Se abre en esta misma memoria.</i>
       </button>
-      <button type="button" class="comp-accion" id="compHistoria">
-        <b>Para una historia</b>
-        <i>Arma una imagen vertical con la foto y el dato.</i>
+    </div>
+    <p class="comp-titulo">Ponela en tu historia</p>
+    <div class="comp-redes">
+      <button type="button" class="comp-accion red" data-red="instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg>
+        <b>Instagram</b>
+      </button>
+      <button type="button" class="comp-accion red" data-red="facebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M15.5 7.5H14a2 2 0 0 0-2 2V21M9 12.5h6" /></svg>
+        <b>Facebook</b>
       </button>
     </div>
     <p class="comp-aviso" id="compAviso" hidden aria-live="polite"></p>
     <div class="comp-vista" id="compVista" hidden>
       <img id="compImagen" alt="Vista previa de la historia" />
       <div class="comp-vista-pie">
-        <button type="button" class="comp-accion chico" id="compMandar" hidden><b>Compartir la imagen</b></button>
         <a class="comp-accion chico" id="compBajar" download><b>Descargar la imagen</b></a>
         <button type="button" class="comp-accion chico" id="compCopiar"><b>Copiar el enlace</b></button>
       </div>
-      <p class="comp-nota">Para ponerla en tu historia: guardá o compartí la imagen,
-        abrila desde Instagram y, si querés, pegá el enlace con el adhesivo de enlace.</p>
     </div>
   </div>
 </section>
@@ -67,7 +71,7 @@ const datos = {
     const $ = s => document.getElementById(s);
     const panel = $('compPanel'), abrir = $('compAbrir'), aviso = $('compAviso');
     const vista = $('compVista'), imagen = $('compImagen');
-    let archivo = null, urlImagen = null;
+    let archivo = null, lista = null, fallo = false;
 
     const decir = (t, malo) => {
       aviso.textContent = t || '';
@@ -79,6 +83,9 @@ const datos = {
       const ver = panel.hidden;
       panel.hidden = !ver;
       abrir.setAttribute('aria-expanded', String(ver));
+      /* La imagen se arma de antemano: el teléfono sólo abre su menú si se lo
+         piden apenas se toca el botón, no varios segundos después. */
+      if (ver) preparar().catch(() => {});
     });
 
     /* ---- el enlace ---- */
@@ -99,41 +106,59 @@ const datos = {
     $('compCopiar').addEventListener('click', copiar);
 
     /* ---- la historia ---- */
-    $('compHistoria').addEventListener('click', async () => {
-      const b = $('compHistoria');
-      b.disabled = true;
-      decir('Armando la imagen…');
-      try {
-        const { canvas, fallo } = await dibujar(m, {
-          marca: sitio.nombre, parajes,
-          llamada: 'La historia completa, en',
-          enlace: m.url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
-        });
-        const blob = await new Promise((listo, falla) =>
-          canvas.toBlob(x => x ? listo(x) : falla(new Error('el navegador no pudo exportar la imagen')),
+    const armar = async () => {
+      const r = await dibujar(m, {
+        marca: sitio.nombre, parajes,
+        llamada: 'La historia completa, en',
+        enlace: m.url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+      });
+      const blob = await new Promise((listo, falla) =>
+        r.canvas.toBlob(x => x ? listo(x) : falla(new Error('el navegador no pudo exportar la imagen')),
                         'image/jpeg', 0.92));
-        if (urlImagen) URL.revokeObjectURL(urlImagen);
-        urlImagen = URL.createObjectURL(blob);
-        const nombre = `memoria-${(m.url.split('/').filter(Boolean).pop() || 'historia')}.jpg`;
-        archivo = new File([blob], nombre, { type: 'image/jpeg' });
-        imagen.src = urlImagen;
-        $('compBajar').href = urlImagen;
-        $('compBajar').download = nombre;
-        vista.hidden = false;
-        const puede = navigator.canShare && navigator.canShare({ files: [archivo] });
-        $('compMandar').hidden = !puede;
-        decir(fallo ? 'La fotografía no se pudo leer, así que la historia salió sólo con el texto.' : '',
-              fallo);
-      } catch (e) {
-        decir(`No se pudo armar la imagen: ${e.message}`, true);
-      } finally { b.disabled = false; }
-    });
+      const nombre = `memoria-${(m.url.split('/').filter(Boolean).pop() || 'historia')}.jpg`;
+      archivo = new File([blob], nombre, { type: 'image/jpeg' });
+      fallo = r.fallo;
+      imagen.src = URL.createObjectURL(blob);
+      $('compBajar').href = imagen.src;
+      $('compBajar').download = nombre;
+    };
+    /* Una sola vez; si falla, el próximo toque vuelve a intentar. */
+    const preparar = () => lista || (lista = armar().catch(e => { lista = null; throw e; }));
 
-    $('compMandar').addEventListener('click', async () => {
-      if (!archivo) return;
-      try { await navigator.share({ files: [archivo], title: m.titulo }); }
-      catch (e) { if (e && e.name !== 'AbortError') decir('El teléfono no quiso compartir la imagen. Se puede descargar.', true); }
-    });
+    const REDES = {
+      instagram: { nombre: 'Instagram', historia: '«Historias»' },
+      facebook: { nombre: 'Facebook', historia: '«Tu historia»' },
+    };
+    for (const boton of document.querySelectorAll('[data-red]')) {
+      boton.addEventListener('click', async () => {
+        const red = REDES[boton.dataset.red];
+        /* El enlace se copia antes de abrir el menú, para pegarlo en la historia. */
+        const copiado = navigator.clipboard?.writeText(m.url).then(() => true, () => false)
+          ?? Promise.resolve(false);
+        if (!archivo) decir('Armando la imagen…');
+        try { await preparar(); }
+        catch (e) { decir(`No se pudo armar la imagen: ${e.message}`, true); return; }
+        vista.hidden = false;
+
+        const sinFoto = fallo ? 'La foto no se pudo leer: la imagen salió sólo con el texto. ' : '';
+        const enlace = async () => (await copiado)
+          ? ' El enlace ya quedó copiado: podés pegarlo con el adhesivo «Enlace».' : '';
+        if (!(navigator.canShare && navigator.canShare({ files: [archivo] }))) {
+          decir(`${sinFoto}Desde acá no se puede abrir ${red.nombre}. Descargá la imagen y subila a tu historia.${await enlace()}`, fallo);
+          return;
+        }
+        const pasos = `${sinFoto}En el menú del teléfono elegí ${red.nombre} y después ${red.historia}.`;
+        decir(pasos, fallo);
+        try {
+          await navigator.share({ files: [archivo] });
+        } catch (e) {
+          if (e?.name === 'NotAllowedError') decir(`La imagen ya está lista. Tocá ${red.nombre} otra vez.`);
+          else if (e?.name !== 'AbortError') decir('El teléfono no quiso compartir la imagen. Se puede descargar.', true);
+          return;
+        }
+        decir(pasos + await enlace(), fallo);
+      });
+    }
   }
 </script>
 
@@ -159,10 +184,15 @@ const datos = {
   .comp-accion:hover { border-color: var(--linea-viva); background: var(--panel-2); }
   .comp-accion b { display: block; font-weight: 500; font-size: 1.0625rem; }
   .comp-accion i { display: block; font-style: normal; font-size: .875rem; color: var(--tinta-2); margin-top: .15rem; }
-  .comp-accion.chico { padding: .6rem .85rem; }
+  .comp-accion.chico { padding: .6rem .85rem; min-height: 2.75rem; }
   .comp-accion.chico b { font-size: .9375rem; }
   a.comp-accion { border-bottom: 1px solid var(--linea); }
 
+  .comp-titulo { margin: 1.2rem 0 .6rem; font-weight: 500; font-size: 1.0625rem; }
+  .comp-redes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; max-width: 34rem; }
+  .comp-accion.red { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; }
+  .comp-accion.red svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.7;
+                         stroke-linecap: round; stroke-linejoin: round; }
   .comp-aviso { font-size: .9375rem; color: var(--tinta-2); margin: .8rem 0 0; }
   .comp-aviso.mal { color: var(--anomalia); }
 
@@ -173,5 +203,4 @@ const datos = {
   .comp-vista img { display: block; width: 270px; max-width: 60%; height: auto;
                     border-radius: .5rem; border: 1px solid var(--linea); }
   .comp-vista-pie { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
-  .comp-nota { font-size: .875rem; color: var(--tinta-2); margin: .7rem 0 0; max-width: 34rem; }
 </style>

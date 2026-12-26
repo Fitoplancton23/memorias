@@ -508,7 +508,9 @@ import { tituloSitio } from '../../lib/sitio.js';
        Son una sola pieza. */
     .centro { flex: 1; display: flex; flex-direction: column;
               align-items: center; justify-content: center;
-              padding: 2rem 1.2rem; position: relative; isolation: isolate; }
+              padding: 2rem 1.2rem; position: relative; isolation: isolate;
+              /* Las curvas de fondo son más anchas que la pantalla. */
+              overflow: hidden; }
 
     /* --- la puerta --- */
     /* Mientras el mapa no llegó, el fondo es el color de marca con el grano:
@@ -591,18 +593,22 @@ import { tituloSitio } from '../../lib/sitio.js';
        que la puerta está apoyada sobre el pueblo. */
     .tarjeta.vidrio { background: var(--vidrio-medio); border-radius: 1.1rem;
                       padding: 1.9rem; }
-    .tarjeta.vidrio input { background: rgba(255, 255, 255, .72);
-                            border-color: rgba(255, 255, 255, .9);
+    /* El borde se tiene que ver: blanco sobre crema, el campo no existía. */
+    .tarjeta.vidrio input { background: var(--placa);
+                            border-color: color-mix(in srgb, var(--tinta-2) 75%, var(--placa));
                             border-radius: 2rem; padding: .8rem 1.1rem; }
-    .tarjeta.vidrio input:focus-visible { background: #fff; }
-    .tarjeta.vidrio .principal { border-radius: 2rem; padding: .75rem 1.7rem; }
+    .tarjeta.vidrio .principal { border-radius: 2rem; padding: .75rem 1.7rem;
+                                  margin-top: 1.2rem; }
     .tarjeta.vidrio h1 { font-size: 1.7rem; }
     .ancho { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto;
              padding: 2rem 1.2rem 7rem; }
     .angosta { max-width: 22rem; }
 
     h1 { font-size: 1.5rem; font-weight: 500; margin: 0 0 .4rem; }
-    h2 { font-size: 1.35rem; font-weight: 500; margin: 0 0 .5rem; line-height: 1.25; }
+    /* tokens.css pone los h2 del sitio en versalitas grises, como subtítulo.
+       Acá el h2 es la pregunta de cada paso: lo primero que hay que leer. */
+    h2 { font-size: 1.35rem; font-weight: 500; margin: 0 0 .5rem; line-height: 1.25;
+         text-transform: none; letter-spacing: 0; color: var(--tinta); }
     h3 { font-size: 1rem; font-weight: 500; margin: 0 0 .3rem; }
 
     .tarjeta { background: var(--panel); border: 1px solid var(--linea);
@@ -989,8 +995,12 @@ import { tituloSitio } from '../../lib/sitio.js';
     @media (min-width: 80rem) {
       #bandeja.ancho { max-width: 72rem; }
       .lista > li { display: grid; align-items: start;
-                  grid-template-columns: 3.2rem minmax(12rem, 1fr) auto 22rem;
+                  grid-template-columns: 4rem minmax(12rem, 1fr) auto 17rem;
                   column-gap: 1rem; }
+      /* El tope en porcentaje es para el flex de pantallas angostas. En la
+         grilla se medía contra su propia columna y apilaba los botones. */
+      .lista > li > .acciones { max-width: none; }
+      .acciones .botones { flex-wrap: nowrap; }
       .lista > li > img, .lista > li > .sinfoto { grid-row: 1; }
       .notas { display: block; border-left: 1px solid var(--linea); padding-left: 1rem; }
       .notas-boton { display: none; }

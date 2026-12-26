@@ -150,7 +150,7 @@ export function altaPersona(texto, alGuardar, alCancelar) {
   const botones = document.createElement('div');
   botones.className = 'alta-botones';
   const ok = document.createElement('button');
-  ok.type = 'button'; ok.className = 'primario'; ok.textContent = 'Agregar';
+  ok.type = 'button'; ok.className = 'principal'; ok.textContent = 'Agregar';
   const no = document.createElement('button');
   no.type = 'button'; no.className = 'enlace'; no.textContent = 'Cancelar';
   botones.append(ok, no);

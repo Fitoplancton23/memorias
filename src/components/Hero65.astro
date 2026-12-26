@@ -1,35 +1,7 @@
 ---
 /* La cabecera del especial por los 65 años.
    El paisaje y el número salen del afiche; el sol, los hilos y las cuñas son
-   vectores. El monumento al colono pionero se dibuja con los polígonos del
-   archivo de su forma real —no con el del afiche, que lo había deformado—; los
-   cinco tonos del original se pasan a los rojizos del afiche, cara por cara. */
-const TONOS = { a: '#e4603a', b: '#8f2f1f', c: '#a93b26', d: '#cf4c2d', e: '#bd4328' };
-const CARAS = [
-  ['a', '77.498,121.322 316.043,226.351 214.477,255.153'],
-  ['b', '77.498,121.322 183.424,296.646 214.477,255.153'],
-  ['b', '269.542,411.199 183.424,296.646 214.477,255.153'],
-  ['a', '269.542,411.199 183.424,296.646 163.749,300.808'],
-  ['a', '269.542,411.199 268.644,611.916 169.437,775.218 165.44,464.352 129.797,311.865 163.749,300.808'],
-  ['b', '183.424,296.646 173.22,279.756 129.797,311.865 163.749,300.808'],
-  ['a', '425.85,309.612 316.043,226.351 214.477,255.153'],
-  ['c', '425.85,309.612 360.93,391.004 214.477,255.153'],
-  ['a', '349.624,405.454 360.93,391.004 214.477,255.153'],
-  ['c', '349.624,405.454 269.542,411.199 214.477,255.153'],
-  ['d', '349.624,405.454 269.542,411.199 294.514,432.235'],
-  ['e', '425.85,309.612 349.624,405.454 485.853,348.474'],
-  ['a', '418.656,527.51 354.281,487.55 294.514,432.235 349.624,405.454 485.853,348.474'],
-  ['b', '354.281,487.55 294.514,432.235 306.6,506.986'],
-  ['c', '354.281,487.55 300.277,565.545 306.6,506.986'],
-  ['d', '354.281,487.55 268.644,611.916 325.425,669.878'],
-  ['c', '354.281,487.55 411.301,522.945 325.425,669.878'],
-  ['a', '313.213,755.036 388.322,562.262 325.425,669.878'],
-  ['b', '312.01,759.848 388.322,562.262 411.301,522.945 418.656,527.51 336.861,749.526'],
-  ['a', '169.437,775.218 268.644,611.916 325.425,669.878 185.58,773.846'],
-  ['c', '312.01,759.848 325.425,669.878 185.58,773.846'],
-  ['a', '269.351,453.969 269.542,411.199 294.514,432.235'],
-  ['a', '418.656,527.51 354.281,487.55 294.514,432.235'],
-];
+   vectores. */
 ---
 <header class="h65">
   <h1 class="solo-lector">Especial 65 años de Aristóbulo del Valle</h1>
@@ -41,7 +13,7 @@ const CARAS = [
   </div>
 
   <div class="h65-arte" role="img"
-       aria-label="El monumento al colono pionero sobre una loma, frente al sol, con la selva y un salto de agua">
+       aria-label="Una loma frente al sol, con la selva y un salto de agua">
     <span class="h65-sol" data-capa="8"></span>
     <svg class="h65-hilos" data-capa="14" viewBox="740 215 932 665" aria-hidden="true">
       <g class="ondas">
@@ -53,9 +25,6 @@ const CARAS = [
       <path class="rombo" d="M1610 224l10 10-10 10-10-10z" />
     </svg>
     <img class="h65-capa" data-capa="18" src="/paisaje65/atras.webp" alt="" width="932" height="665" />
-    <svg class="h65-monumento" data-capa="32" viewBox="77 121 409 655" aria-hidden="true">
-      {CARAS.map(([t, puntos]) => <polygon points={puntos} fill={TONOS[t]} />)}
-    </svg>
     <img class="h65-capa" data-capa="32" src="/paisaje65/adelante.webp" alt="" width="932" height="665" />
   </div>
 
@@ -109,17 +78,13 @@ const CARAS = [
   .h65-arte > * { position: absolute; transition: translate .5s ease-out; }
   .h65-capa, .h65-hilos { inset: 0; width: 100%; height: 100%; }
   .h65-capa { animation: aparece65 1.2s var(--ease) backwards; }
-  /* Las medidas salen del afiche: el sol y el pie del monumento están donde
-     estaban en el dibujo. */
+  /* Las medidas salen del afiche: el sol está donde estaba en el dibujo. */
   .h65-sol { left: 7%; top: 1.4%; width: 56.2%; aspect-ratio: 1; border-radius: 50%;
              background: var(--grano), var(--grano),
                          linear-gradient(215deg, #ef4f22 8%, #f57a2c 34%, #f9a54c 58%, #fbdcae 86%);
              -webkit-mask-image: linear-gradient(#000 46%, transparent 64%);
                      mask-image: linear-gradient(#000 46%, transparent 64%);
              animation: sale65 1.6s var(--ease) backwards; }
-  .h65-monumento { left: 25.1%; top: 31%; width: 12.8%; height: auto; aspect-ratio: 409 / 655;
-                   stroke: rgba(50,12,6,.55); stroke-width: 1.4; stroke-linejoin: round;
-                   animation: aparece65 1.4s var(--ease) backwards; }
   .h65-hilos { overflow: visible; fill: none; stroke: rgba(60,80,44,.65); }
   .h65-hilos path { vector-effect: non-scaling-stroke; }
   .h65-hilos .ondas { stroke: rgba(60,80,44,.22); }

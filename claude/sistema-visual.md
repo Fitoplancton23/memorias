@@ -28,9 +28,8 @@ claro, y nunca detrás de un nombre de persona.
   dibujo están en `public/paisaje/`; el sol y los trazos son vectores. Cada
   capa sigue al puntero entre 8 y 46 px: más cuanto más adelante está.
 - **El hero del especial 65 años** (`Hero65.astro`): el número del afiche, el
-  paisaje en capas, sol, hilos y cuñas verdes y naranjas. El monumento al
-  colono pionero se dibuja con los polígonos de su forma real; el color rojizo
-  es el del afiche, no el del archivo. Capas en `public/paisaje65/`.
+  paisaje en capas, sol, hilos y cuñas verdes y naranjas. Sin el monumento.
+  Capas en `public/paisaje65/`.
 - **El destello** entre dos líneas (`Destello.astro`): separador. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.

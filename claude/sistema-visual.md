@@ -38,10 +38,6 @@ claro, y nunca detrás de un nombre de persona.
 - **La placa del antes y después** (especial 65 años): el antes arriba y el
   hoy abajo, las dos enteras y con su rótulo encima, en el mismo lenguaje que
   la placa de una memoria.
-- **La entrada de la portada**: el sol del paisaje sale en el medio de la
-  pantalla, sobre el isotipo, y viaja hasta su lugar mientras el papel se
-  desvanece. La intro termina en la portada, no la tapa y se va. Una vez por
-  visita; sin movimiento si se pidió reducirlo.
 - **El destello** entre dos líneas (`Destello.astro`): separador. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.

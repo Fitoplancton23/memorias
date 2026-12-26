@@ -140,10 +140,7 @@ const t = titulo ? `${titulo} · ${tituloSitio}` : tituloSitio;
       distintas en dos segundos. Naciendo en modo video, lo primero que se ve
       es el afiche de la pieza. Si después resulta que el video no corre, el
       script saca la clase y vuelve la portada de siempre, entera. */}
-  <div class={`cargando${hayIntro ? ' con-video' : ''}${!hayIntro && Astro.url.pathname === '/' ? ' portada' : ''}`} id="cargando">
-    {/* En la portada el sol de la entrada es el mismo del paisaje: sale en el
-        medio y viaja hasta su lugar. */}
-    {!hayIntro && Astro.url.pathname === '/' && <span class="cargando-sol" aria-hidden="true"></span>}
+  <div class={`cargando${hayIntro ? ' con-video' : ''}`} id="cargando">
     {hayIntro && (
       <>
         {/* `preload="none"`: la intro no puede competir por ancho de banda con
@@ -304,38 +301,8 @@ const t = titulo ? `${titulo} · ${tituloSitio}` : tituloSitio;
          que termina en 1,75s— más un respiro. Con 1150 ms la pantalla se iba
          antes de que el isotipo terminara de dibujarse: entraba y salía sin
          que se llegara a ver. */
-      /* El sol viaja desde donde salió hasta donde está el del paisaje, y
-         mientras tanto el papel de la entrada se desvanece: lo que aparece
-         alrededor ya es la portada. Sin movimiento pedido, o fuera de la
-         portada, no hay viaje. */
-      const aterrizar = () => {
-        const sol = capa.querySelector('.cargando-sol');
-        const meta = document.querySelector('.paisaje .sol');
-        if (!sol || !meta || !sol.animate
-            || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
-        meta.style.animation = 'none';
-        meta.style.opacity = '0';
-        sol.style.animation = 'none';
-        const de = sol.getBoundingClientRect(), a = meta.getBoundingClientRect();
-        capa.classList.add('aterriza');
-        const viaje = sol.animate([
-          { transform: 'none', clipPath: 'inset(0 0 39% 0)' },
-          /* Llega con el borde a la altura de la loma, que es hasta donde se ve el
-             sol del paisaje: así no la tapa al posarse. */
-          { transform: `translate(${a.left - de.left}px, ${a.top - de.top}px) scale(${a.width / de.width})`,
-            clipPath: 'inset(0 0 49% 0)' },
-        ], { duration: 1200, easing: 'cubic-bezier(.65, 0, .2, 1)', fill: 'forwards' });
-        /* El reloj respalda al evento: en una pestaña oculta `finished` puede
-           no llegar, y la portada no puede quedar tapada. */
-        return Promise.race([viaje.finished, esperar(1500)]).then(() => { meta.style.opacity = ''; });
-      };
-      let yendose = false;
       const irse = () => {
-        if (yendose) return;
-        yendose = true;
-        aterrizar().then(cerrarCapa, cerrarCapa);
-      };
-      const cerrarCapa = () => {
+        if (capa.classList.contains('se-va')) return;
         capa.classList.add('se-va');
         try { sessionStorage.setItem('memorias:visto', '1'); } catch (e) {}
         /* El aviso sale cuando la pantalla ya se fue, no cuando empieza a irse:

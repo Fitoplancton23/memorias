@@ -24,3 +24,13 @@ export const lugaresQueFaltan = (memorias, visibles) => {
   return [...new Set(memorias.filter(m => m.archivo).flatMap(m => m.lugares || []))]
     .filter(l => !hechos.has(l));
 };
+
+/* Sobre la foto del comparador, el mismo dedo hace dos cosas: tocar abre la
+   foto grande y arrastrar de costado mueve la línea. Acá se decide cuál fue.
+   `recorrido` es lo más lejos que llegó el dedo desde donde apoyó: quien
+   arrastra y vuelve al punto de partida no quiso tocar. */
+export const HOLGURA = 8;   /* px de temblor que todavía es un toque */
+export function gesto(dx, dy, holgura = HOLGURA) {
+  if (Math.hypot(dx, dy) <= holgura) return 'toque';
+  return Math.abs(dx) >= Math.abs(dy) ? 'arrastre' : 'nada';
+}

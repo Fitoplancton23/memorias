@@ -6,12 +6,29 @@
    veces lo mismo es lo que no queremos.
 
    Toma cualquier enlace con `data-ampliar`. El enlace apunta a la foto, así
-   que sin JavaScript igual se abre. */
+   que sin JavaScript igual se abre.
+
+   Y compara dos fotos (el antes y hoy): quien la pide manda el evento
+   `visor:comparar`. Las dos se acercan y se recorren juntas, así se mira la
+   misma esquina en las dos. La línea que las parte queda quieta en la
+   pantalla y sólo se mueve desde ella: el resto del cuadro recorre la foto. */
 ---
 <dialog id="visor" class="visor" aria-label="Fotografía ampliada">
-  <div class="v-marco"><img class="v-foto" alt="" /></div>
+  <div class="v-escena">
+    <div class="v-marco">
+      <img class="v-foto" alt="" />
+      <div class="v-hoy" hidden><img class="v-foto" alt="" /></div>
+    </div>
+    <div class="v-linea" hidden>
+      <button type="button" role="slider" aria-label="Comparar antes y hoy" aria-valuemin="0" aria-valuemax="100">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg>
+      </button>
+    </div>
+  </div>
   <div class="v-barra">
-    <button type="button" class="v-acercar">Acercar</button>
+    <button type="button" data-v="antes" hidden>Antes</button>
+    <button type="button" data-v="hoy" hidden>Hoy</button>
+    <button type="button" class="v-acercar" autofocus>Acercar</button>
     <button type="button" class="v-cerrar">Cerrar</button>
   </div>
 </dialog>
@@ -23,12 +40,17 @@
   const visor = document.getElementById('visor') as HTMLDialogElement;
   const marco = visor.querySelector('.v-marco') as HTMLElement;
   const img = visor.querySelector('.v-foto') as HTMLImageElement;
+  const capa = visor.querySelector('.v-hoy') as HTMLElement;
+  const hoy = capa.querySelector('img') as HTMLImageElement;
+  const linea = visor.querySelector('.v-linea') as HTMLElement;
+  const asa = linea.querySelector('button') as HTMLButtonElement;
+  const lados = [...visor.querySelectorAll<HTMLButtonElement>('[data-v]')];
   const boton = visor.querySelector('.v-acercar') as HTMLButtonElement;
   let geo: any = null, est: any = null;
 
   const cerca = () => !!est && est.k > 1.001;
   const pintar = () => {
-    img.style.transform = `translate(${est.x}px, ${est.y}px) scale(${est.k})`;
+    img.style.transform = hoy.style.transform = `translate(${est.x}px, ${est.y}px) scale(${est.k})`;
     marco.classList.toggle('cerca', cerca());
     boton.textContent = cerca() ? 'Alejar' : 'Acercar';
   };
@@ -36,9 +58,11 @@
   const medir = () => {
     if (!visor.open || !img.naturalWidth || !marco.clientWidth) return;
     geo = geometria([img.naturalWidth, img.naturalHeight], [marco.clientWidth, marco.clientHeight]);
-    img.style.width = geo.encuadrada[0] + 'px';
-    img.style.height = geo.encuadrada[1] + 'px';
-    img.style.visibility = 'visible';
+    for (const i of [img, hoy]) {
+      i.style.width = geo.encuadrada[0] + 'px';
+      i.style.height = geo.encuadrada[1] + 'px';
+      i.style.visibility = 'visible';
+    }
     est = inicial(geo);
     pintar();
   };
@@ -98,22 +122,55 @@
     if (cerca()) { ev.preventDefault(); est = inicial(geo); pintar(); }
   });
 
+  /* La línea del antes y hoy: cuánto se ve de la foto de antes, de 0 a 100. */
+  let corte = 50;
+  const partir = (v: number) => {
+    corte = Math.round(Math.min(100, Math.max(0, v)));
+    visor.style.setProperty('--corte', `${corte}%`);
+    asa.setAttribute('aria-valuenow', String(corte));
+    asa.setAttribute('aria-valuetext', `${corte}% de la foto de antes`);
+    for (const b of lados) b.setAttribute('aria-pressed', String((b.dataset.v === 'antes') === (corte >= 50)));
+  };
+  const seguir = (ev: PointerEvent) => {
+    const r = marco.getBoundingClientRect();
+    partir((ev.clientX - r.left) / r.width * 100);
+  };
+  asa.addEventListener('pointerdown', ev => { try { asa.setPointerCapture(ev.pointerId); } catch {} });
+  asa.addEventListener('pointermove', ev => { if (asa.hasPointerCapture(ev.pointerId)) seguir(ev); });
+  asa.addEventListener('keydown', ev => {
+    const d = ({ ArrowLeft: -5, ArrowRight: 5 } as any)[ev.key];
+    if (!d) return;
+    ev.preventDefault(); ev.stopPropagation();
+    partir(corte + d);
+  });
+  for (const b of lados) b.addEventListener('click', () => partir(b.dataset.v === 'antes' ? 100 : 0));
+
   /* El «atrás» del teléfono cierra la foto, no se va de la memoria. */
   let empujado = false;
   for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-ampliar]')) {
     a.addEventListener('click', ev => {
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       ev.preventDefault();
-      geo = est = null;
-      img.style.cssText = 'visibility:hidden';
-      img.alt = a.querySelector('img')?.alt || '';
-      visor.showModal();
-      history.pushState({ visor: true }, '');
-      empujado = true;
-      if (img.getAttribute('src') === a.getAttribute('href')) medir();
-      else img.src = a.getAttribute('href')!;
+      abrir(a.getAttribute('href')!, a.querySelector('img')?.alt || '');
     });
   }
+  function abrir(src: string, alt: string, otra?: HTMLImageElement) {
+    geo = est = null;
+    img.style.cssText = hoy.style.cssText = 'visibility:hidden';
+    img.alt = alt;
+    for (const e of [capa, linea, ...lados]) e.hidden = !otra;
+    if (otra) { hoy.src = otra.currentSrc || otra.src; hoy.alt = otra.alt; }
+    visor.showModal();
+    history.pushState({ visor: true }, '');
+    empujado = true;
+    if (img.getAttribute('src') === src) medir();
+    else img.src = src;
+  }
+  document.addEventListener('visor:comparar', ev => {
+    const { antes, hoy: otra, corte: v } = (ev as CustomEvent).detail;
+    partir(v);
+    abrir(antes.currentSrc || antes.src, antes.alt, otra);
+  });
   visor.querySelector('.v-cerrar')!.addEventListener('click', () => visor.close());
   visor.addEventListener('close', () => {
     dedos.clear(); base = null;
@@ -126,14 +183,29 @@
   .visor { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
            margin: 0; padding: 0; border: 0; background: #111613; color: #fff; }
   .visor[open] { display: flex; flex-direction: column; }
-  .v-marco { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; }
+  .visor [hidden] { display: none; }
+  .v-escena { flex: 1; min-height: 0; position: relative; }
+  .v-marco { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+  /* La de hoy tapa a la de antes a la derecha de la línea, franjas incluidas:
+     si las dos fotos no tienen la misma forma, no se asoma la de abajo. */
+  .v-hoy { position: absolute; inset: 0; background: #111613; clip-path: inset(0 0 0 var(--corte)); }
+  .v-hoy .v-foto { object-fit: contain; }
+  .v-linea { position: absolute; top: 0; bottom: 0; left: var(--corte); width: 3px; margin-left: -1.5px;
+             background: #fff; pointer-events: none; }
+  .v-linea button { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 3.5rem;
+                    height: 3.5rem; padding: 0; border: 0; border-radius: 50%; display: grid;
+                    place-items: center; background: #fff; color: #111613; cursor: ew-resize;
+                    touch-action: none; pointer-events: auto; box-shadow: 0 6px 18px -6px rgba(0,0,0,.7); }
+  .v-linea svg { width: 1.7rem; height: 1.7rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .v-marco.cerca { cursor: grab; }
   .v-foto { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0;
             user-select: none; -webkit-user-select: none; -webkit-user-drag: none; pointer-events: none; }
-  .v-barra { display: flex; justify-content: center; gap: .75rem;
+  .v-barra { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem;
              padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom)); }
   .v-barra button { min-height: 48px; min-width: 8rem; font: inherit; font-size: 1.0625rem; cursor: pointer;
                     color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.45);
                     border-radius: 999px; }
   .v-barra button:hover { background: rgba(255,255,255,.12); }
+  .v-barra button[aria-pressed="true"] { background: #fff; color: #111613; }
+  @media (max-width: 30rem) { .v-barra button { min-width: 0; flex: 1 1 40%; } }
 </style>

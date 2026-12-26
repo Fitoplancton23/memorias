@@ -55,6 +55,26 @@ for (const [q, m] of casos) {
        `(${Math.round(bs[i - 1].y + bs[i - 1].alto)} > ${Math.round(bs[i].y)})`);
 }
 
+/* El dibujo no puede meterse debajo de lo que se lee, y el sol se apoya en lo
+   primero que se cuenta: la foto o, si no hay, el título. */
+for (const [q, m] of casos) {
+  const c = comp(m);
+  const { sol, paisaje } = c.adorno;
+  const pie = bloque(c, 'pie');
+  ok(`${q}: el paisaje empieza debajo del pie`, paisaje.y >= pie.y + pie.alto,
+     `(${paisaje.y} < ${Math.round(pie.y + pie.alto)})`);
+  const primero = Math.min(...c.bloques.filter(b => b.tipo !== 'marca' && b.tipo !== 'pie').map(b => b.y));
+  ok(`${q}: el sol asoma por arriba del contenido`, sol.y <= primero && primero - sol.y <= 60,
+     `(horizonte ${sol.y}, contenido ${Math.round(primero)})`);
+}
+
+const largo = 'memorias.pages.dev/memorias/' + 'recuerdo-'.repeat(12);
+igual('un enlace que no entra se reduce al sitio',
+  bloque(comp(COMPLETA, { enlace: largo }), 'pie').enlace, 'memorias.pages.dev');
+igual('uno que entra va entero',
+  bloque(comp(COMPLETA, { enlace: 'memorias.pages.dev/memorias/acto' }), 'pie').enlace,
+  'memorias.pages.dev/memorias/acto');
+
 /* ---------- 3. la foto nunca se deforma ---------- */
 for (const [q, m] of casos) {
   const f = bloque(comp(m), 'foto');

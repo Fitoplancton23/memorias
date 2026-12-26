@@ -58,6 +58,12 @@ const ALTO_MARCA = 74;
 const AIRE = 44;
 const FOTO_MINIMA = 420;
 
+/* El dibujo que acompaña: el paisaje a lápiz de la portada y un sol. No es
+   información, así que puede entrar en las zonas que tapa Instagram; lo que no
+   puede es meterse debajo de la firma, el texto o la foto. */
+const PAISAJE_ALTO = Math.round(ANCHO * 450 / 1672);
+const SOL_R = 170, SOL_X = 850;
+
 const vacio = t => !t || !String(t).trim();
 
 /* Partir un texto en renglones que entren en `ancho`. Devuelve null si no
@@ -112,7 +118,10 @@ export function componer(m = {}, medir, o = {}) {
   const marca = o.marca || 'Memorias';
   const parajes = o.parajes || '';
   const llamada = o.llamada || 'La historia completa, en';
-  const enlace = o.enlace || '';
+  /* Un enlace que no entra no se corta: un enlace a medias no lleva a ningún
+     lado. Se muestra el sitio, y el enlace entero ya va copiado. */
+  let enlace = o.enlace || '';
+  if (medir(enlace, FIRMA) > CAJA.ancho) enlace = enlace.split('/')[0];
   const bloques = [];
 
   /* --- la firma, arriba --- */
@@ -205,7 +214,15 @@ export function componer(m = {}, medir, o = {}) {
 
   if (caja_foto) bloques.push({ tipo: 'foto', ...caja_foto });
 
-  return { ancho: ANCHO, alto: ALTO, caja: CAJA, bloques };
+  /* El horizonte del sol es el borde de arriba de lo que se cuenta: asoma
+     detrás de la foto y, si no la hay, sobre el título. */
+  const horizonte = Math.round(caja_foto ? caja_foto.y - 18 : yTexto - 36);
+  const adorno = {
+    sol: { x: SOL_X, y: horizonte, r: SOL_R },
+    paisaje: { x: 0, y: ALTO - PAISAJE_ALTO, ancho: ANCHO, alto: PAISAJE_ALTO },
+  };
+
+  return { ancho: ANCHO, alto: ALTO, caja: CAJA, bloques, adorno };
 }
 
 export const bloque = (c, tipo) => c.bloques.find(b => b.tipo === tipo) || null;

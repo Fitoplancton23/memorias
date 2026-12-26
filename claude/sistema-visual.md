@@ -30,6 +30,10 @@ claro, y nunca detrás de un nombre de persona.
 - **El hero del especial 65 años** (`Hero65.astro`): el número del afiche, el
   paisaje en capas, sol, hilos y cuñas verdes y naranjas. Sin el monumento.
   Capas en `public/paisaje65/`.
+- **La placa para historias** (`historia.js` y `historia-dibujo.js`): el papel
+  con grano, el paisaje a lápiz de la portada abajo y un solo sol, que asoma
+  detrás de la foto o sobre el título. El paisaje nunca se mete debajo del
+  texto. Un enlace que no entra se reduce al sitio.
 - **El destello** entre dos líneas (`Destello.astro`): separador. También marca
   en el espinazo el hito que se está mirando.
 - **La copia en papel**: las fotos con borde claro, enteras y sin recortar.

@@ -3,12 +3,16 @@
    ========================================================================= */
 import { componer, ANCHO, ALTO, CAJA, comoSeLeeLaFecha } from './historia.js';
 
-const PAPEL = '#f6f4ea';
+/* Los colores del sitio nuevo: el papel cálido de la portada, el verde de la
+   marca y el rojo del sol para la fecha. */
+const PAPEL = '#f6f0e4';
 const TINTA = '#181e1b';
-const TINTA_2 = '#5c6b64';
+const TINTA_2 = '#55625a';
 const MARCA = '#374c3b';
+const SOL = '#a9401c';
 const PLACA = '#ffffff';
-const LINEA = '#b4bda6';
+const TRAZO = 'rgba(78,76,64,.6)';
+const CAPAS = ['lejos', 'medio', 'frente'];
 const TIPOGRAFIA = "'Google Sans','Figtree',system-ui,sans-serif";
 
 /* El isotipo, el mismo trazado que el del sitio (src/components/Isotipo.astro). */
@@ -52,17 +56,77 @@ function redondeado(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+/* El grano del papel: un mosaico de motas claras y oscuras, casi invisible de a
+   una. Se arma una vez y se repite. */
+let mota = null;
+function grano(ctx) {
+  if (!mota) {
+    mota = document.createElement('canvas');
+    mota.width = mota.height = 256;
+    const c = mota.getContext('2d');
+    const d = c.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = Math.random() < .5 ? 60 : 255;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+      d.data[i + 3] = Math.random() * 30;
+    }
+    c.putImageData(d, 0, 0);
+  }
+  return ctx.createPattern(mota, 'repeat');
+}
+
 function fondo(ctx) {
   ctx.fillStyle = PAPEL;
   ctx.fillRect(0, 0, ANCHO, ALTO);
-  /* Una aguada de salvia abajo, muy baja, que es lo que hace que el papel no
-     parezca un rectángulo liso. La botánica del sitio no se repite acá: en
-     1080 px compitiendo con una foto de familia, una hoja es ruido. */
-  const g = ctx.createLinearGradient(0, ALTO * 0.55, 0, ALTO);
-  g.addColorStop(0, 'rgba(55,76,59,0)');
-  g.addColorStop(1, 'rgba(55,76,59,.07)');
+  ctx.fillStyle = grano(ctx);
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+}
+
+/* El sol de la portada: medio disco de borde neto, del durazno al rojo, con dos
+   hilos finos que pasan por delante. Va antes que la foto, que le hace de
+   horizonte. */
+function sol(ctx, s) {
+  const g = ctx.createLinearGradient(s.x + s.r * .6, s.y - s.r, s.x - s.r * .7, s.y);
+  g.addColorStop(0, '#e2502d');
+  g.addColorStop(.4, '#ee7c3c');
+  g.addColorStop(.7, '#f5a55c');
+  g.addColorStop(1, '#f9d9ae');
+  ctx.beginPath();
+  ctx.arc(s.x, s.y, s.r, Math.PI, 2 * Math.PI);
+  ctx.closePath();
   ctx.fillStyle = g;
-  ctx.fillRect(0, ALTO * 0.55, ANCHO, ALTO * 0.45);
+  ctx.fill();
+  ctx.fillStyle = grano(ctx);
+  ctx.fill();
+
+  ctx.strokeStyle = TRAZO;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(s.x - 330, s.y);
+  ctx.bezierCurveTo(s.x - 120, s.y - 6, s.x + 40, s.y - 100, s.x + 250, s.y - 118);
+  ctx.stroke();
+  punto(ctx, s.x + 172, s.y - 105, 8);
+}
+
+function punto(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 2 * Math.PI);
+  ctx.fillStyle = '#8a8a62';
+  ctx.fill();
+}
+
+/* El paisaje a lápiz de la portada, en sus tres planos, y el hilo de adelante.
+   Si un plano no baja, la historia sale sin él: es un adorno, no la memoria. */
+function paisaje(ctx, b, capas) {
+  for (const img of capas) if (img) ctx.drawImage(img, b.x, b.y, b.ancho, b.alto);
+  ctx.strokeStyle = TRAZO;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-20, b.y + 170);
+  ctx.bezierCurveTo(220, b.y + 130, 380, b.y + 262, 640, b.y + 244);
+  ctx.bezierCurveTo(850, b.y + 228, 940, b.y + 150, 1100, b.y + 138);
+  ctx.stroke();
+  punto(ctx, 176, b.y + 168, 8);
 }
 
 function marca(ctx, b) {
@@ -95,7 +159,7 @@ function foto(ctx, b, img) {
   ctx.fillStyle = PLACA;
   /* La placa: el blanco del papel fotográfico, con un borde parejo. Es la
      única superficie sin tramar del sistema visual, igual que en el sitio. */
-  redondeado(ctx, b.x - 18, b.y - 18, b.ancho + 36, b.alto + 36, 8);
+  redondeado(ctx, b.x - 18, b.y - 18, b.ancho + 36, b.alto + 36, 6);
   ctx.fill();
   ctx.restore();
   /* La fotografía entera, con su proporción: `componer()` ya calculó la caja
@@ -104,16 +168,16 @@ function foto(ctx, b, img) {
 }
 
 function sobretitulo(ctx, b) {
-  ctx.fillStyle = MARCA;
-  ctx.font = fuente(b.tam, 500);
+  ctx.fillStyle = SOL;
+  ctx.font = fuente(b.tam, 700);
   ctx.textBaseline = 'top';
   const letras = b.texto.toUpperCase().split('');
   let x = b.x;
-  for (const l of letras) { ctx.fillText(l, x, b.y); x += ctx.measureText(l).width + 3; }
+  for (const l of letras) { ctx.fillText(l, x, b.y); x += ctx.measureText(l).width + 6; }
 }
 
 function titulo(ctx, b) {
-  ctx.fillStyle = TINTA;
+  ctx.fillStyle = MARCA;
   ctx.font = fuente(b.tam, 500);
   ctx.textBaseline = 'top';
   b.lineas.forEach((l, i) => ctx.fillText(l, b.x, b.y + i * b.interlinea));
@@ -127,12 +191,13 @@ function lugar(ctx, b) {
 }
 
 function pie(ctx, b) {
-  ctx.strokeStyle = LINEA;
+  ctx.strokeStyle = TRAZO;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(b.x, b.y - 26);
   ctx.lineTo(b.x + b.ancho, b.y - 26);
   ctx.stroke();
+  punto(ctx, b.x + b.ancho, b.y - 26, 7);
 
   ctx.textBaseline = 'top';
   ctx.fillStyle = TINTA_2;
@@ -168,7 +233,11 @@ export async function dibujar(memoria, opciones = {}) {
     foto: img ? { ancho: img.naturalWidth, alto: img.naturalHeight } : null,
   }, (t, tam) => { ctx.font = fuente(tam, 500); return ctx.measureText(t).width; }, opciones);
 
+  const capas = await Promise.all(CAPAS.map(c => cargarFoto(`/paisaje/${c}.webp`).catch(() => null)));
+
   fondo(ctx);
+  sol(ctx, comp.adorno.sol);
+  paisaje(ctx, comp.adorno.paisaje, capas);
   for (const b of comp.bloques) {
     if (b.tipo === 'marca') marca(ctx, b);
     else if (b.tipo === 'foto') foto(ctx, b, img);

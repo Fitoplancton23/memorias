@@ -198,12 +198,24 @@ const comoSeLee = f => {
     /* El sol asoma por detrás de la copia. */
     .placa { position: relative; isolation: isolate; }
     .placa::before { content: ""; position: absolute; z-index: -1; width: min(20rem, 55vw);
-      aspect-ratio: 1; top: -5rem; right: -3rem; border-radius: 50%; pointer-events: none;
+      aspect-ratio: 1; top: -5rem; right: 0; border-radius: 50%; pointer-events: none;
       background: radial-gradient(circle closest-side, rgba(226,45,28,.55),
                   rgba(245,135,31,.45) 55%, transparent 100%); }
     .placa .ampliar { display: block; border: 0; cursor: zoom-in; }
     .placa .ampliar + .ampliar { margin-top: 1rem; }
-    .ampliar img { margin: 0 auto; }
+    /* La foto es lo que se viene a ver: la placa se sale de la columna y la
+       llena, aunque el escaneo sea chico. El tope de alto es para que una
+       vertical no se vuelva interminable. */
+    .placa { margin-top: 1rem; margin-inline: calc(50% - 48vw); padding: .8rem; }
+    .ampliar img { width: 100%; max-height: 54rem; max-height: max(95svh, 54rem);
+                   object-fit: contain; margin: 0 auto; }
+    /* En el teléfono va de borde a borde. */
+    @media (max-width: 42rem) {
+      .placa { margin-inline: calc(50% - 50vw); border-inline: 0; border-radius: 0; padding: .4rem 0; }
+      .ampliar img { border-radius: 0; }
+      .placa p { padding-inline: 1rem; }
+      .placa::before { display: none; }
+    }
     .ampliar-rotulo { display: block; text-align: center; margin-top: .6rem;
                       font-size: .9375rem; color: var(--tinta-2); }
     .pasos-linea > div { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; }

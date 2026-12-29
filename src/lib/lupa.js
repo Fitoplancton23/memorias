@@ -52,6 +52,11 @@ export const LUPA = {
   TECHO: 8,           /* más que esto es perderse adentro de la foto */
 };
 
+/* Con la foto abierta, tocar lo oscuro la cierra. `foto` es el rectángulo que
+   ocupa en la pantalla, ya acercada: el de `getBoundingClientRect`. */
+export const fueraDe = (x, y, foto) =>
+  x < foto.left || x > foto.right || y < foto.top || y > foto.bottom;
+
 /* El rectángulo que ocupa la imagen dentro del cuadro sin deformarse: lo que
    hace `object-fit: contain`, pero en números, porque de acá sale todo lo
    demás. */

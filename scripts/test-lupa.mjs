@@ -2,7 +2,7 @@
    garantizado, y dentro del cuadro nunca queda hueco. Los dos invariantes se
    verifican rompiendo la función a propósito, al final. */
 import { encuadre, nativo, tope, eje, encajar, acercar, recorrer,
-         geometria, inicial, hayHueco, LUPA } from '../src/lib/lupa.js';
+         geometria, inicial, hayHueco, LUPA, fueraDe } from '../src/lib/lupa.js';
 
 let fallan = 0;
 const caso = (nombre, dio, esperado) => {
@@ -108,5 +108,11 @@ ok('hayHueco detecta un corrimiento pasado de largo', hayHueco(roto, geo));
 ok('hayHueco detecta una foto chica descentrada', hayHueco({ k: 1, x: 0, y: 0 }, alta));
 ok('hayHueco acepta el estado que devuelve encajar', !hayHueco(encajar(roto, geo), geo));
 
+const foto = { left: 0, right: 375, top: 200, bottom: 500 };
+ok('un toque en lo oscuro, arriba o abajo, es afuera', fueraDe(180, 100, foto) && fueraDe(180, 600, foto));
+ok('un toque sobre la foto no es afuera', !fueraDe(180, 350, foto) && !fueraDe(0, 200, foto));
+ok('a los costados de una foto angosta también es afuera',
+   fueraDe(10, 300, { left: 80, right: 295, top: 0, bottom: 700 }));
+
 if (fallan) { console.error(`${fallan} caso(s) de lupa fallan`); process.exit(1); }
-console.log('45 casos de lupa + 2000 al azar: todos pasan');
+console.log('48 casos de lupa + 2000 al azar: todos pasan');

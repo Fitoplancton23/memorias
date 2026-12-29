@@ -34,7 +34,8 @@
 </dialog>
 
 <script>
-  import { geometria, inicial, acercar, recorrer, LUPA } from '../lib/lupa.js';
+  import { geometria, inicial, acercar, recorrer, fueraDe, LUPA } from '../lib/lupa.js';
+  import { gesto } from '../lib/especial.js';
   import { dobleToque } from '../lib/doble-toque.js';
 
   const visor = document.getElementById('visor') as HTMLDialogElement;
@@ -110,6 +111,18 @@
   marco.addEventListener('pointercancel', soltar);
   for (const e of ['gesturestart', 'gesturechange', 'gestureend'])
     visor.addEventListener(e, ev => ev.preventDefault());
+
+  /* Tocar fuera de la foto cierra. Pellizcar o arrastrar no es tocar. */
+  let apoyo: number[] | null = null;
+  visor.addEventListener('pointerdown', ev => {
+    apoyo = dedos.size > 1 ? null : [ev.clientX, ev.clientY];
+  });
+  visor.addEventListener('click', ev => {
+    if (!apoyo || (ev.target as Element).closest('button')) return;
+    if (gesto(ev.clientX - apoyo[0], ev.clientY - apoyo[1]) !== 'toque') return;
+    apoyo = null;
+    if (fueraDe(ev.clientX, ev.clientY, img.getBoundingClientRect())) visor.close();
+  });
 
   visor.addEventListener('keydown', ev => {
     const d = ({ ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as any)[ev.key];

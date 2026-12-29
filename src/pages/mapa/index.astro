@@ -1874,6 +1874,9 @@ const apellidosPortada = Object.entries(cuentaApellidos)
        el marcador pertenezca a la misma familia que las tarjetas. */
     .marca-mapa .lente { position: absolute; inset: 0; border-radius: 50%;
                     display: grid; place-items: center;
+                    /* Sin esto la celda toma la forma de la foto, y una
+                       vertical estira el círculo en óvalo. */
+                    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
                     background: rgba(255, 252, 245, .92);
                     box-shadow: 0 0 0 1.5px var(--sol-3),
                                 0 10px 20px -8px rgba(116, 23, 45, .6);

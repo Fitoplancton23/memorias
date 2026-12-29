@@ -12,6 +12,9 @@ export const P = indexar(personas);
 export const L = indexar(lugares);
 export const A = indexar(acontecimientos);
 export const D = indexar(documentos);
+/* Las fotos de hoy no están en `documentos`: sólo existen comparadas. */
+export const fotosDeHoy = snapshot.fotosDeHoy || [];
+export const paraComparar = { ...D, ...indexar(fotosDeHoy) };
 
 /* Cómo se la nombra en pantalla. El apodo entra como último recurso y no
    como adorno: a quien en el pueblo es "el Negro" y nada más, el archivo tiene

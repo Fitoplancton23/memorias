@@ -17,6 +17,16 @@ export const paresVisibles = (pares, memorias) => pares
   .map(p => ({ antes: memorias[p.antes], hoy: memorias[p.hoy] }))
   .filter(p => p.antes?.archivo && p.hoy?.archivo);
 
+/* La foto de hoy es del especial y no del archivo: sólo se ve comparada con su
+   antes. Si además es el antes de otra comparación, es una foto vieja del medio
+   de la serie y se queda en el archivo. */
+export const separarDeHoy = (memorias, pares) => {
+  const antes = new Set(pares.map(p => p.antes));
+  const hoy = new Set(pares.map(p => p.hoy).filter(s => !antes.has(s)));
+  return { archivo: memorias.filter(m => !hoy.has(m.slug)),
+           deHoy: memorias.filter(m => hoy.has(m.slug)) };
+};
+
 /* Los lugares que ya tienen alguna foto en el archivo y todavía no su
    comparación: son los que se le piden a la gente, con nombre. */
 export const lugaresQueFaltan = (memorias, visibles) => {

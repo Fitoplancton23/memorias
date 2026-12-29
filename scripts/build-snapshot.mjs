@@ -5,6 +5,7 @@ import { parseFecha } from './fechas.mjs';
 import { parseLinajes } from './linajes.mjs';
 import { sirveDeIdentificador } from '../src/lib/identidad.js';
 import { leerTraza, largoEnMetros } from '../src/lib/traza.js';
+import { separarDeHoy } from '../src/lib/especial.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEMO = process.argv.includes('--demo');
@@ -179,7 +180,7 @@ const acontecimientos = tabla('acontecimientos').map(r => ({
   lugares: lista(r.lugares), documentos: []
 }));
 
-const documentos = tabla('documentos').filter(publicado).map(r => ({
+const publicadas = tabla('documentos').filter(publicado).map(r => ({
   slug: r.slug, tipo: r.tipo, titulo: r.titulo || '(sin título)',
   fecha: fechaDe(r.fecha), descripcion: r.descripcion || '',
   transcripcion: r.transcripcion || '',
@@ -197,6 +198,11 @@ const documentos = tabla('documentos').filter(publicado).map(r => ({
     ? { lat: +r.lat, lng: +r.lng, precision: r.precision_punto || 'exacta' }
     : null,
 }));
+
+/* Las fotos de hoy se apartan acá, antes de enlazar nada: así no entran en el
+   mapa, la línea de tiempo, las fichas ni las cuentas. */
+const comparaciones = desdeSB?.comparaciones || [];
+const { archivo: documentos, deHoy: fotosDeHoy } = separarDeHoy(publicadas, comparaciones);
 
 /* ---------- Las trazas caen adentro del mapa ----------
    Un par de coordenadas escrito al revés —lng primero— son dos números
@@ -369,7 +375,7 @@ const snapshot = {
   },
   personas, lugares, acontecimientos, documentos,
   familias: listaFamilias,
-  comparaciones: desdeSB?.comparaciones || [],
+  comparaciones, fotosDeHoy,
   anios: Object.values(anios).sort((a, b) => a.anio - b.anio),
   avisos
 };

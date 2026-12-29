@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { vigente, paresVisibles, lugaresQueFaltan, gesto } from '../src/lib/especial.js';
+import { vigente, paresVisibles, lugaresQueFaltan, gesto, separarDeHoy } from '../src/lib/especial.js';
 
 const cfg = { desde: '2026-12-01', hasta: '2027-10-03' };
 assert.equal(vigente('2026-11-30', cfg), false);
@@ -26,4 +26,9 @@ assert.equal(gesto(0, 0), 'toque');
 assert.equal(gesto(5, -5), 'toque');
 assert.equal(gesto(-30, 4), 'arrastre');
 assert.equal(gesto(3, 40), 'nada');
+/* Las de hoy salen del archivo; la del medio de una serie se queda. */
+const s = separarDeHoy(['vieja', 'media', 'nueva', 'suelta'].map(slug => ({ slug })),
+  [{ antes: 'vieja', hoy: 'media' }, { antes: 'media', hoy: 'nueva' }]);
+assert.deepEqual(s.archivo.map(x => x.slug), ['vieja', 'media', 'suelta']);
+assert.deepEqual(s.deHoy.map(x => x.slug), ['nueva']);
 console.log('especial: ok');

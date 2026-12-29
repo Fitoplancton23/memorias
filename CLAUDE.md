@@ -19,6 +19,12 @@ o un relato. Todas valen lo mismo.
 
 ### Lo que se sigue de ahí
 
+**La foto de hoy es la excepción: es del especial por los 65 años, no del
+archivo.** Se guarda como memoria, pero no sale en el mapa, la línea de tiempo,
+las fichas ni las cuentas: se ve en el especial y dentro de la memoria del
+antes, como «Ver la foto de hoy de este lugar». La que además es el antes de
+otra comparación sí queda en el archivo. Cubierto por tests.
+
 **Una memoria incompleta sigue siendo una memoria.** Que falte la fecha, la
 ubicación o el nombre de quienes aparecen **nunca** es motivo para descartarla,
 esconderla ni "resolverla" inventando. La incertidumbre es un dato: se muestra,

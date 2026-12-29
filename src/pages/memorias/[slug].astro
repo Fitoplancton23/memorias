@@ -4,21 +4,30 @@ import Aportar from '../../components/Aportar.astro';
 import Compartir from '../../components/Compartir.astro';
 import Visor from '../../components/Visor.astro';
 import { vecinas } from '../../lib/linea.js';
-import { P, L, A, D, nombre, fecha, documentos } from '../../lib/datos.js';
+import { P, L, A, D, nombre, fecha, documentos, comparaciones, paraComparar } from '../../lib/datos.js';
+import { paresVisibles } from '../../lib/especial.js';
 import { sitio } from '../../lib/sitio.js';
 import Destello from '../../components/Destello.astro';
 import { identificador } from '../../lib/identidad.js';
 import { relacionadas, porQue } from '../../lib/relacionadas.js';
 export async function getStaticPaths() {
-  const { documentos } = await import('../../lib/datos.js');
-  return documentos.map(d => ({ params: { slug: d.slug }, props: { d } }));
+  const { documentos, fotosDeHoy, comparaciones } = await import('../../lib/datos.js');
+  return [
+    ...documentos.map(d => ({ params: { slug: d.slug }, props: { d } })),
+    /* La dirección de una foto de hoy lleva a su antes: un enlace que alguien
+       ya mandó tiene que seguir funcionando. */
+    ...fotosDeHoy.map(f => ({ params: { slug: f.slug },
+      props: { aAntes: comparaciones.find(c => c.hoy === f.slug).antes } })),
+  ];
 }
-const { d } = Astro.props;
+const { d, aAntes } = Astro.props;
+if (aAntes) return Astro.redirect(`/memorias/${aAntes}/`);
 const imprecisa = ['circa', 'decada', 'desconocida'].includes(d.fecha.precision);
 
 const fotos = (d.archivos || []).length ? d.archivos : (d.archivo ? [d.archivo] : []);
 const sitios = (d.lugares || []).map(s => L[s]).filter(Boolean);
 const ubicado = sitios.find(l => l.lat != null);
+const hoy = paresVisibles(comparaciones, paraComparar).find(p => p.antes.slug === d.slug)?.hoy;
 const gente = (d.personas || []).map(s => P[s]).filter(Boolean);
 
 /* El círculo de navegación: desde una memoria se sale hacia el lugar y hacia
@@ -82,6 +91,13 @@ const comoSeLee = f => {
       {fotos.length > 1 && <p class="placa-pie">{fotos.length} fotografías de esta memoria.</p>}
       {d.transcripcion && <p style="white-space:pre-wrap">{d.transcripcion}</p>}
     </div>
+  )}
+  {hoy && (
+    <p class="ver-hoy">
+      <a href={hoy.archivo} data-comparar data-antes={fotos[0]} data-titulo={d.titulo}>
+        Ver la foto de hoy de este lugar
+      </a>
+    </p>
   )}
   {d.descripcion && <p class="bajada">{d.descripcion}</p>}
 
@@ -160,8 +176,25 @@ const comoSeLee = f => {
   )}
 
   <Visor />
+  <script>
+    /* Se abre en el visor, comparada. Sin JavaScript el enlace muestra la foto. */
+    const a = document.querySelector('a[data-comparar]');
+    a?.addEventListener('click', ev => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      const { antes, titulo } = a.dataset;
+      document.dispatchEvent(new CustomEvent('visor:comparar', { detail: { corte: 50,
+        antes: { src: antes, alt: `Antes: ${titulo}` },
+        hoy: { src: a.getAttribute('href'), alt: `Hoy: ${titulo}` } } }));
+    });
+  </script>
 
   <style>
+    .ver-hoy { text-align: center; margin: 1rem 0 0; }
+    .ver-hoy a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+                 padding: 0 1.4rem; border: 1px solid var(--linea-viva); border-radius: 999px;
+                 background: var(--panel); font-size: 1.0625rem; }
+    .ver-hoy a:hover { background: var(--panel-2); }
     /* El sol asoma por detrás de la copia. */
     .placa { position: relative; isolation: isolate; }
     .placa::before { content: ""; position: absolute; z-index: -1; width: min(20rem, 55vw);
